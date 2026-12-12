@@ -1,0 +1,42 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface Device {
+  id: number;
+  manufacturer: string;
+  model: string;
+  deviceType: string;
+  serialNumber: string;
+  customerId: number;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class DeviceService {
+
+  private apiUrl = 'http://localhost:8080/api/devices';
+
+  constructor(private http: HttpClient) {}
+
+  getAllDevices(): Observable<Device[]> {
+    return this.http.get<Device[]>(this.apiUrl);
+  }
+
+  getDeviceById(id: number): Observable<Device> {
+    return this.http.get<Device>(`${this.apiUrl}/${id}`);
+  }
+
+  createDevice(device: Omit<Device, 'id'>): Observable<Device> {
+    return this.http.post<Device>(this.apiUrl, device);
+  }
+
+  updateDevice(id: number, device: Device): Observable<Device> {
+    return this.http.put<Device>(`${this.apiUrl}/${id}`, device);
+  }
+
+  deleteDevice(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+}

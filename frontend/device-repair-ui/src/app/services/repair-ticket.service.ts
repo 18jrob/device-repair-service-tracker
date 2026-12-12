@@ -1,0 +1,43 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface RepairTicket {
+  id: number;
+  problemDescription: string;
+  status: string;
+  estimatedCost: number | null;
+  dateReceived: string;
+  dateCompleted: string | null;
+  deviceId: number;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class RepairTicketService {
+
+  private apiUrl = 'http://localhost:8080/api/repair-tickets';
+
+  constructor(private http: HttpClient) {}
+
+  getAllRepairTickets(): Observable<RepairTicket[]> {
+    return this.http.get<RepairTicket[]>(this.apiUrl);
+  }
+
+  getRepairTicketById(id: number): Observable<RepairTicket> {
+    return this.http.get<RepairTicket>(`${this.apiUrl}/${id}`);
+  }
+
+  createRepairTicket(ticket: Omit<RepairTicket, 'id'>): Observable<RepairTicket> {
+    return this.http.post<RepairTicket>(this.apiUrl, ticket);
+  }
+
+  updateRepairTicket(id: number, ticket: RepairTicket): Observable<RepairTicket> {
+    return this.http.put<RepairTicket>(`${this.apiUrl}/${id}`, ticket);
+  }
+
+  deleteRepairTicket(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+}

@@ -1,0 +1,16 @@
+# Java / Maven
+backend/target/
+*.class
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IntelliJ
+.idea/
+*.iml
+
+# Operating system
+.DS_Store
+Thumbs.db

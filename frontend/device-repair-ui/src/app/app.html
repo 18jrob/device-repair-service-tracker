@@ -87,65 +87,147 @@
 
     </section>
 
-    <!-- Recent Tickets -->
+        <!-- Registered Customers -->
     <section class="tickets-section">
       <div class="section-header">
         <div>
-          <h2>Recent Repair Tickets</h2>
-          <p>Keep track of your latest repair activity.</p>
+          <h2>Registered Customers</h2>
+          <p>Customers currently in your repair system.</p>
         </div>
-
-        <a href="#">View all tickets →</a>
       </div>
 
       <div class="table-wrapper">
         <table>
           <thead>
             <tr>
-              <th>Ticket</th>
               <th>Customer</th>
-              <th>Device</th>
-              <th>Issue</th>
-              <th>Status</th>
+              <th>Email</th>
+              <th>Phone</th>
             </tr>
           </thead>
 
           <tbody>
-            <tr>
-              <td>#R-1001</td>
-              <td>Michael Scott</td>
-              <td>iPhone 14</td>
-              <td>Cracked screen</td>
-              <td><span class="status-badge in-progress">In Progress</span></td>
-            </tr>
-
-            <tr>
-              <td>#R-1002</td>
-              <td>Sarah Johnson</td>
-              <td>Samsung S23</td>
-              <td>Battery replacement</td>
-              <td><span class="status-badge waiting">Waiting for Parts</span></td>
-            </tr>
-
-            <tr>
-              <td>#R-1003</td>
-              <td>David Miller</td>
-              <td>iPhone 13</td>
-              <td>Charging issue</td>
-              <td><span class="status-badge ready">Ready for Pickup</span></td>
-            </tr>
-
-            <tr>
-              <td>#R-1004</td>
-              <td>Emily Davis</td>
-              <td>iPad Air</td>
-              <td>Damaged display</td>
-              <td><span class="status-badge diagnosing">Diagnosing</span></td>
-            </tr>
+            @for (customer of customers(); track customer.id) {
+              <tr>
+                <td>{{ customer.firstName }} {{ customer.lastName }}</td>
+                <td>{{ customer.email }}</td>
+                <td>{{ customer.phone }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3">No customers registered yet.</td>
+              </tr>
+            }
           </tbody>
         </table>
       </div>
     </section>
+
+    <!-- Registered Devices -->
+<section class="tickets-section">
+  <div class="section-header">
+    <div>
+      <h2>Registered Devices</h2>
+      <p>Devices currently registered in your repair system.</p>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Manufacturer</th>
+          <th>Model</th>
+          <th>Device Type</th>
+          <th>Serial Number</th>
+          <th>Customer ID</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (device of devices(); track device.id) {
+          <tr>
+            <td>{{ device.manufacturer }}</td>
+            <td>{{ device.model }}</td>
+            <td>{{ device.deviceType }}</td>
+            <td>{{ device.serialNumber || 'Not provided' }}</td>
+            <td>#{{ device.customerId }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">No devices registered yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+    <!-- Recent Tickets -->
+<section class="tickets-section">
+  <div class="section-header">
+    <div>
+      <h2>Recent Repair Tickets</h2>
+      <p>Keep track of your latest repair activity.</p>
+    </div>
+
+    <a href="#">View all tickets →</a>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Ticket</th>
+          <th>Customer</th>
+          <th>Device</th>
+          <th>Issue</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (ticket of repairTickets(); track ticket.id) {
+          <tr>
+            <td>#R-{{ ticket.id }}</td>
+
+            <td>
+              @for (device of devices(); track device.id) {
+                @if (device.id === ticket.deviceId) {
+                  @for (customer of customers(); track customer.id) {
+                    @if (customer.id === device.customerId) {
+                      {{ customer.firstName }} {{ customer.lastName }}
+                    }
+                  }
+                }
+              }
+            </td>
+
+            <td>
+              @for (device of devices(); track device.id) {
+                @if (device.id === ticket.deviceId) {
+                  {{ device.manufacturer }} {{ device.model }}
+                }
+              }
+            </td>
+
+            <td>{{ ticket.problemDescription }}</td>
+
+            <td>
+              <span class="status-badge">
+                {{ ticket.status.replaceAll('_', ' ') }}
+              </span>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">No repair tickets registered yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
 
     <router-outlet />
 
