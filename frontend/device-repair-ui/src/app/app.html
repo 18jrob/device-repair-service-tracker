@@ -1,0 +1,153 @@
+
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">R</div>
+      <div>
+        <h2>RepairDesk</h2>
+        <span>Service Management</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-heading">WORKSPACE</p>
+
+      <a class="nav-link active" href="#">
+        <span>▦</span> Dashboard
+      </a>
+      <a class="nav-link" href="#">
+        <span>▤</span> Repair Tickets
+      </a>
+      <a class="nav-link" href="#">
+        <span>♙</span> Customers
+      </a>
+      <a class="nav-link" href="#">
+        <span>▣</span> Devices
+      </a>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-profile">
+        <div class="avatar">JD</div>
+        <div>
+          <strong>John Doe</strong>
+          <span>Technician</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <header class="topbar">
+      <div>
+        <span class="breadcrumb">Workspace / Dashboard</span>
+        <h1>Dashboard</h1>
+      </div>
+
+      <button class="primary-button">+ New Repair Ticket</button>
+    </header>
+
+    <section class="welcome-section">
+      <div>
+        <h2>Welcome back, John!</h2>
+        <p>Here's what's happening at your repair shop today.</p>
+      </div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <span class="stat-label">Total Repairs</span>
+        <strong class="stat-number">128</strong>
+        <span class="stat-description">All repair tickets</span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Awaiting Diagnosis</span>
+        <strong class="stat-number">12</strong>
+        <span class="stat-description">Needs inspection</span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">In Progress</span>
+        <strong class="stat-number">24</strong>
+        <span class="stat-description">Currently being repaired</span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Ready for Pickup</span>
+        <strong class="stat-number">8</strong>
+        <span class="stat-description">Awaiting customers</span>
+      </article>
+
+    </section>
+
+    <!-- Recent Tickets -->
+    <section class="tickets-section">
+      <div class="section-header">
+        <div>
+          <h2>Recent Repair Tickets</h2>
+          <p>Keep track of your latest repair activity.</p>
+        </div>
+
+        <a href="#">View all tickets →</a>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Customer</th>
+              <th>Device</th>
+              <th>Issue</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td>#R-1001</td>
+              <td>Michael Scott</td>
+              <td>iPhone 14</td>
+              <td>Cracked screen</td>
+              <td><span class="status-badge in-progress">In Progress</span></td>
+            </tr>
+
+            <tr>
+              <td>#R-1002</td>
+              <td>Sarah Johnson</td>
+              <td>Samsung S23</td>
+              <td>Battery replacement</td>
+              <td><span class="status-badge waiting">Waiting for Parts</span></td>
+            </tr>
+
+            <tr>
+              <td>#R-1003</td>
+              <td>David Miller</td>
+              <td>iPhone 13</td>
+              <td>Charging issue</td>
+              <td><span class="status-badge ready">Ready for Pickup</span></td>
+            </tr>
+
+            <tr>
+              <td>#R-1004</td>
+              <td>Emily Davis</td>
+              <td>iPad Air</td>
+              <td>Damaged display</td>
+              <td><span class="status-badge diagnosing">Diagnosing</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <router-outlet />
+
+  </main>
+</div>
