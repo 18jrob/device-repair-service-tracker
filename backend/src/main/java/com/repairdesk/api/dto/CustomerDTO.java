@@ -7,17 +7,19 @@ public class CustomerDTO {
     private String lastName;
     private String email;
     private String phone;
+    private boolean active;
 
     public CustomerDTO() {
     }
 
     public CustomerDTO(Long id, String firstName, String lastName,
-                       String email, String phone) {
+                       String email, String phone, boolean active) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.phone = phone;
+        this.active = active;
     }
 
     public Long getId() {
@@ -58,5 +60,13 @@ public class CustomerDTO {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

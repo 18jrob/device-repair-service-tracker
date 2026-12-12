@@ -48,13 +48,8 @@ public class CustomerController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCustomer(@PathVariable Long id) {
-        if (customerService.getCustomerById(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        customerService.deleteCustomer(id);
-        return ResponseEntity.noContent().build();
+    @PutMapping("/{id}/archive")
+    public void archiveCustomer(@PathVariable Long id) {
+        customerService.archiveCustomer(id);
     }
 }

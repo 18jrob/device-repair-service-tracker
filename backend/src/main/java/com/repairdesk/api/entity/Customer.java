@@ -37,6 +37,9 @@ public class Customer {
     @Column(nullable = false)
     private String phone;
 
+    @Column(nullable = false, columnDefinition = "BOOLEAN DEFAULT TRUE")
+    private boolean active = true;
+
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
     private List<Device> devices = new ArrayList<>();
 }

@@ -41,7 +41,11 @@ public class CustomerService {
         return customerMapper.toDTO(savedCustomer);
     }
 
-    public void deleteCustomer(Long id) {
-        customerRepository.deleteById(id);
+    public void archiveCustomer(Long id) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+
+        customer.setActive(false);
+        customerRepository.save(customer);
     }
 }

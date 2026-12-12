@@ -1,4 +1,3 @@
-
 <div class="app-layout">
 
   <!-- Sidebar -->
@@ -87,14 +86,44 @@
 
     </section>
 
-        <!-- Registered Customers -->
+    <!-- Registered Customers -->
     <section class="tickets-section">
       <div class="section-header">
         <div>
           <h2>Registered Customers</h2>
           <p>Customers currently in your repair system.</p>
         </div>
+
+        <button type="button" class="primary-button" (click)="showCustomerForm.set(true)">
+          + Add Customer
+        </button>
       </div>
+
+      @if (showCustomerForm()) {
+      <div class="customer-form">
+        <h3>{{ editingCustomerId() === null ? 'Register New Customer' : 'Edit Customer' }}</h3>
+
+        <div class="form-fields">
+          <input type="text" placeholder="First Name" name="firstName" [(ngModel)]="newCustomer.firstName" required />
+
+          <input type="text" placeholder="Last Name" name="lastName" [(ngModel)]="newCustomer.lastName" required />
+
+          <input type="email" placeholder="Email Address" name="email" [(ngModel)]="newCustomer.email" required />
+
+          <input type="tel" placeholder="Phone Number" name="phone" [(ngModel)]="newCustomer.phone" required />
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="primary-button" (click)="saveCustomer()">
+            {{ editingCustomerId() === null ? 'Save Customer' : 'Update Customer' }}
+          </button>
+
+          <button type="button" (click)="showCustomerForm.set(false)">
+            Cancel
+          </button>
+        </div>
+      </div>
+      }
 
       <div class="table-wrapper">
         <table>
@@ -103,20 +132,35 @@
               <th>Customer</th>
               <th>Email</th>
               <th>Phone</th>
+              <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
           <tbody>
             @for (customer of customers(); track customer.id) {
-              <tr>
-                <td>{{ customer.firstName }} {{ customer.lastName }}</td>
-                <td>{{ customer.email }}</td>
-                <td>{{ customer.phone }}</td>
-              </tr>
+            <tr>
+              <td>{{ customer.firstName }} {{ customer.lastName }}</td>
+              <td>{{ customer.email }}</td>
+              <<td>{{ customer.phone }}</td>
+                <td>
+                  <span class="status-badge" [class.ready]="customer.active" [class.waiting]="!customer.active">
+                    {{ customer.active ? 'Active' : 'Archived' }}
+                  </span>
+                </td>
+                <td>
+                  <button type="button" class="primary-button" (click)="editCustomer(customer)">
+                    Edit
+                  </button>
+                  <button type="button" [disabled]="!customer.active" (click)="archiveCustomer(customer)">
+                    Archive
+                  </button>
+                </td>
+            </tr>
             } @empty {
-              <tr>
-                <td colspan="3">No customers registered yet.</td>
-              </tr>
+            <tr>
+              <td colspan="4">No customers registered yet.</td>
+            </tr>
             }
           </tbody>
         </table>
@@ -124,110 +168,110 @@
     </section>
 
     <!-- Registered Devices -->
-<section class="tickets-section">
-  <div class="section-header">
-    <div>
-      <h2>Registered Devices</h2>
-      <p>Devices currently registered in your repair system.</p>
-    </div>
-  </div>
+    <section class="tickets-section">
+      <div class="section-header">
+        <div>
+          <h2>Registered Devices</h2>
+          <p>Devices currently registered in your repair system.</p>
+        </div>
+      </div>
 
-  <div class="table-wrapper">
-    <table>
-      <thead>
-        <tr>
-          <th>Manufacturer</th>
-          <th>Model</th>
-          <th>Device Type</th>
-          <th>Serial Number</th>
-          <th>Customer ID</th>
-        </tr>
-      </thead>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Manufacturer</th>
+              <th>Model</th>
+              <th>Device Type</th>
+              <th>Serial Number</th>
+              <th>Customer ID</th>
+            </tr>
+          </thead>
 
-      <tbody>
-        @for (device of devices(); track device.id) {
-          <tr>
-            <td>{{ device.manufacturer }}</td>
-            <td>{{ device.model }}</td>
-            <td>{{ device.deviceType }}</td>
-            <td>{{ device.serialNumber || 'Not provided' }}</td>
-            <td>#{{ device.customerId }}</td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="5">No devices registered yet.</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-</section>
+          <tbody>
+            @for (device of devices(); track device.id) {
+            <tr>
+              <td>{{ device.manufacturer }}</td>
+              <td>{{ device.model }}</td>
+              <td>{{ device.deviceType }}</td>
+              <td>{{ device.serialNumber || 'Not provided' }}</td>
+              <td>#{{ device.customerId }}</td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="5">No devices registered yet.</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
 
     <!-- Recent Tickets -->
-<section class="tickets-section">
-  <div class="section-header">
-    <div>
-      <h2>Recent Repair Tickets</h2>
-      <p>Keep track of your latest repair activity.</p>
-    </div>
+    <section class="tickets-section">
+      <div class="section-header">
+        <div>
+          <h2>Recent Repair Tickets</h2>
+          <p>Keep track of your latest repair activity.</p>
+        </div>
 
-    <a href="#">View all tickets →</a>
-  </div>
+        <a href="#">View all tickets →</a>
+      </div>
 
-  <div class="table-wrapper">
-    <table>
-      <thead>
-        <tr>
-          <th>Ticket</th>
-          <th>Customer</th>
-          <th>Device</th>
-          <th>Issue</th>
-          <th>Status</th>
-        </tr>
-      </thead>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Customer</th>
+              <th>Device</th>
+              <th>Issue</th>
+              <th>Status</th>
+            </tr>
+          </thead>
 
-      <tbody>
-        @for (ticket of repairTickets(); track ticket.id) {
-          <tr>
-            <td>#R-{{ ticket.id }}</td>
+          <tbody>
+            @for (ticket of repairTickets(); track ticket.id) {
+            <tr>
+              <td>#R-{{ ticket.id }}</td>
 
-            <td>
-              @for (device of devices(); track device.id) {
+              <td>
+                @for (device of devices(); track device.id) {
                 @if (device.id === ticket.deviceId) {
-                  @for (customer of customers(); track customer.id) {
-                    @if (customer.id === device.customerId) {
-                      {{ customer.firstName }} {{ customer.lastName }}
-                    }
-                  }
+                @for (customer of customers(); track customer.id) {
+                @if (customer.id === device.customerId) {
+                {{ customer.firstName }} {{ customer.lastName }}
                 }
-              }
-            </td>
+                }
+                }
+                }
+              </td>
 
-            <td>
-              @for (device of devices(); track device.id) {
+              <td>
+                @for (device of devices(); track device.id) {
                 @if (device.id === ticket.deviceId) {
-                  {{ device.manufacturer }} {{ device.model }}
+                {{ device.manufacturer }} {{ device.model }}
                 }
-              }
-            </td>
+                }
+              </td>
 
-            <td>{{ ticket.problemDescription }}</td>
+              <td>{{ ticket.problemDescription }}</td>
 
-            <td>
-              <span class="status-badge">
-                {{ ticket.status.replaceAll('_', ' ') }}
-              </span>
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="5">No repair tickets registered yet.</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-</section>
+              <td>
+                <span class="status-badge">
+                  {{ ticket.status.replaceAll('_', ' ') }}
+                </span>
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="5">No repair tickets registered yet.</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
 
     <router-outlet />
 

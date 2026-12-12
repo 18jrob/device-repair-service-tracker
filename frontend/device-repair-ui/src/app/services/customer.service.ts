@@ -8,6 +8,7 @@ export interface Customer {
   lastName: string;
   email: string;
   phone: string;
+  active: boolean;
 }
 
 @Injectable({
@@ -17,7 +18,7 @@ export class CustomerService {
 
   private apiUrl = 'http://localhost:8080/api/customers';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getAllCustomers(): Observable<Customer[]> {
     return this.http.get<Customer[]>(this.apiUrl);
@@ -37,5 +38,9 @@ export class CustomerService {
 
   deleteCustomer(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  archiveCustomer(id: number): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}/archive`, {});
   }
 }

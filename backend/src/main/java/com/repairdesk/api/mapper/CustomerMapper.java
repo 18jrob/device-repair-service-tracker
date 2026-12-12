@@ -13,7 +13,8 @@ public class CustomerMapper {
                 customer.getFirstName(),
                 customer.getLastName(),
                 customer.getEmail(),
-                customer.getPhone()
+                customer.getPhone(),
+                customer.isActive()
         );
     }
 
@@ -25,6 +26,7 @@ public class CustomerMapper {
         customer.setLastName(customerDTO.getLastName());
         customer.setEmail(customerDTO.getEmail());
         customer.setPhone(customerDTO.getPhone());
+        customer.setActive(customerDTO.isActive());
 
         return customer;
     }
