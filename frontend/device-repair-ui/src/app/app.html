@@ -283,7 +283,9 @@
               <th>Customer</th>
               <th>Device</th>
               <th>Issue</th>
-              <th>Status</th>
+              <th>Repair Status</th>
+              <th>Archive Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
@@ -315,14 +317,20 @@
               <td>{{ ticket.problemDescription }}</td>
 
               <td>
-                <span class="status-badge">
-                  {{ ticket.status.replaceAll('_', ' ') }}
+                <span class="status-badge" [class.ready]="ticket.active" [class.waiting]="!ticket.active">
+                  {{ ticket.active ? 'Active' : 'Archived' }}
                 </span>
+              </td>
+
+              <td>
+                <button (click)="archiveRepairTicket(ticket)" [disabled]="!ticket.active">
+                  Archive
+                </button>
               </td>
             </tr>
             } @empty {
             <tr>
-              <td colspan="5">No repair tickets registered yet.</td>
+              <td colspan="7">No repair tickets registered yet.</td>
             </tr>
             }
           </tbody>

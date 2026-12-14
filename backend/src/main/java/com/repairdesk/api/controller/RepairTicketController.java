@@ -50,13 +50,13 @@ public class RepairTicketController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteRepairTicket(@PathVariable Long id) {
+    @PutMapping("/{id}/archive")
+    public ResponseEntity<Void> archiveRepairTicket(@PathVariable Long id) {
         if (repairTicketService.getRepairTicketById(id).isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
-        repairTicketService.deleteRepairTicket(id);
+        repairTicketService.archiveRepairTicket(id);
         return ResponseEntity.noContent().build();
     }
 }

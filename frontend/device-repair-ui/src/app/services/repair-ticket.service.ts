@@ -10,6 +10,7 @@ export interface RepairTicket {
   dateReceived: string;
   dateCompleted: string | null;
   deviceId: number;
+  active: boolean;
 }
 
 @Injectable({
@@ -19,7 +20,7 @@ export class RepairTicketService {
 
   private apiUrl = 'http://localhost:8080/api/repair-tickets';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getAllRepairTickets(): Observable<RepairTicket[]> {
     return this.http.get<RepairTicket[]>(this.apiUrl);
@@ -37,7 +38,7 @@ export class RepairTicketService {
     return this.http.put<RepairTicket>(`${this.apiUrl}/${id}`, ticket);
   }
 
-  deleteRepairTicket(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  archiveRepairTicket(id: number): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}/archive`, {});
   }
 }

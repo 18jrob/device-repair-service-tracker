@@ -15,7 +15,8 @@ public class RepairTicketMapper {
                 repairTicket.getEstimatedCost(),
                 repairTicket.getDateReceived(),
                 repairTicket.getDateCompleted(),
-                repairTicket.getDevice().getId()
+                repairTicket.getDevice().getId(),
+                repairTicket.isActive()
         );
     }
 
@@ -28,6 +29,7 @@ public class RepairTicketMapper {
         repairTicket.setEstimatedCost(repairTicketDTO.getEstimatedCost());
         repairTicket.setDateReceived(repairTicketDTO.getDateReceived());
         repairTicket.setDateCompleted(repairTicketDTO.getDateCompleted());
+        repairTicket.setActive(repairTicketDTO.isActive());
 
         return repairTicket;
     }

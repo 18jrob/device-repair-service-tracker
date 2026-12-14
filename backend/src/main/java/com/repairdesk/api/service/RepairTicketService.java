@@ -42,8 +42,8 @@ public class RepairTicketService {
     public RepairTicketDTO saveRepairTicket(RepairTicketDTO repairTicketDTO) {
         RepairTicket repairTicket = repairTicketMapper.toEntity(repairTicketDTO);
 
-        Device device = deviceRepository.findById(repairTicketDTO.getDeviceId())
-                .orElseThrow(() -> new IllegalArgumentException("Device not found"));
+        Device device = deviceRepository.findByIdAndActiveTrue(repairTicketDTO.getDeviceId())
+                .orElseThrow(() -> new IllegalArgumentException("Active device not found"));
 
         repairTicket.setDevice(device);
 
@@ -52,7 +52,11 @@ public class RepairTicketService {
         return repairTicketMapper.toDTO(savedTicket);
     }
 
-    public void deleteRepairTicket(Long id) {
-        repairTicketRepository.deleteById(id);
+    public void archiveRepairTicket(Long id) {
+        RepairTicket repairTicket = repairTicketRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Repair ticket not found"));
+
+        repairTicket.setActive(false);
+        repairTicketRepository.save(repairTicket);
     }
 }

@@ -13,6 +13,7 @@ public class RepairTicketDTO {
     private BigDecimal estimatedCost;
     private LocalDateTime dateReceived;
     private LocalDateTime dateCompleted;
+    private boolean active;
     private Long deviceId;
 
     public RepairTicketDTO() {
@@ -21,7 +22,7 @@ public class RepairTicketDTO {
     public RepairTicketDTO(Long id, String problemDescription,
                            RepairStatus status, BigDecimal estimatedCost,
                            LocalDateTime dateReceived, LocalDateTime dateCompleted,
-                           Long deviceId) {
+                           Long deviceId,  boolean active) {
         this.id = id;
         this.problemDescription = problemDescription;
         this.status = status;
@@ -29,6 +30,7 @@ public class RepairTicketDTO {
         this.dateReceived = dateReceived;
         this.dateCompleted = dateCompleted;
         this.deviceId = deviceId;
+        this.active = active;
     }
 
     public Long getId() {
@@ -85,5 +87,13 @@ public class RepairTicketDTO {
 
     public void setDeviceId(Long deviceId) {
         this.deviceId = deviceId;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

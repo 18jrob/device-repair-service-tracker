@@ -238,4 +238,31 @@ export class App implements OnInit {
     });
   }
 
+  archiveRepairTicket(ticket: RepairTicket): void {
+    const confirmed = confirm(
+      `Are you sure you want to archive repair ticket #${ticket.id}?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.repairTicketService.archiveRepairTicket(ticket.id).subscribe({
+      next: () => {
+        this.repairTickets.update(tickets =>
+          tickets.map(existingTicket =>
+            existingTicket.id === ticket.id
+              ? { ...existingTicket, active: false }
+              : existingTicket
+          )
+        );
+
+        console.log('Repair ticket archived:', ticket.id);
+      },
+      error: (error) => {
+        console.error('Error archiving repair ticket:', error);
+      }
+    });
+  }
+
 }
