@@ -48,13 +48,8 @@ public class DeviceController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteDevice(@PathVariable Long id) {
-        if (deviceService.getDeviceById(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        deviceService.deleteDevice(id);
-        return ResponseEntity.noContent().build();
+    @PutMapping("/{id}/archive")
+    public void archiveDevice(@PathVariable Long id) {
+        deviceService.archiveDevice(id);
     }
 }

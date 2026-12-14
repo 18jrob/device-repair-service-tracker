@@ -9,6 +9,7 @@ export interface Device {
   deviceType: string;
   serialNumber: string;
   customerId: number;
+  active: boolean;
 }
 
 @Injectable({
@@ -18,7 +19,7 @@ export class DeviceService {
 
   private apiUrl = 'http://localhost:8080/api/devices';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getAllDevices(): Observable<Device[]> {
     return this.http.get<Device[]>(this.apiUrl);
@@ -36,7 +37,7 @@ export class DeviceService {
     return this.http.put<Device>(`${this.apiUrl}/${id}`, device);
   }
 
-  deleteDevice(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  archiveDevice(id: number): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}/archive`, {});
   }
 }

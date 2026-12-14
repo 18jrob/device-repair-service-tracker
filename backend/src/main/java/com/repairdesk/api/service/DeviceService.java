@@ -52,7 +52,11 @@ public class DeviceService {
         return deviceMapper.toDTO(savedDevice);
     }
 
-    public void deleteDevice(Long id) {
-        deviceRepository.deleteById(id);
+    public void archiveDevice(Long id) {
+        Device device = deviceRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Device not found"));
+
+        device.setActive(false);
+        deviceRepository.save(device);
     }
 }

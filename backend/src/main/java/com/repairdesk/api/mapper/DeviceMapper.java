@@ -14,7 +14,8 @@ public class DeviceMapper {
                 device.getModel(),
                 device.getDeviceType(),
                 device.getSerialNumber(),
-                device.getCustomer().getId()
+                device.getCustomer().getId(),
+                device.isActive()
         );
     }
 
@@ -26,6 +27,7 @@ public class DeviceMapper {
         device.setModel(deviceDTO.getModel());
         device.setDeviceType(deviceDTO.getDeviceType());
         device.setSerialNumber(deviceDTO.getSerialNumber());
+        device.setActive(deviceDTO.isActive());
 
         return device;
     }

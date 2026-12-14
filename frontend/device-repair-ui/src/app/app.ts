@@ -14,9 +14,21 @@ import { FormsModule } from '@angular/forms';
 export class App implements OnInit {
 
   protected customers = signal<Customer[]>([]);
+  protected activeCustomers = () =>
+    this.customers().filter(customer => customer.active);
   protected devices = signal<Device[]>([]);
   protected repairTickets = signal<RepairTicket[]>([]);
   protected showCustomerForm = signal(false);
+  protected showDeviceForm = signal(false);
+  protected editingDeviceId = signal<number | null>(null);
+  protected newDevice = {
+    manufacturer: '',
+    model: '',
+    deviceType: '',
+    serialNumber: '',
+    customerId: 0,
+    active: true
+  };
   protected editingCustomerId = signal<number | null>(null);
   protected newCustomer = {
     firstName: '',
@@ -139,6 +151,89 @@ export class App implements OnInit {
       },
       error: (error) => {
         console.error('Error archiving customer:', error);
+      }
+    });
+  }
+
+  saveDevice(): void {
+    const deviceId = this.editingDeviceId();
+
+    const request = deviceId === null
+      ? this.deviceService.createDevice(this.newDevice)
+      : this.deviceService.updateDevice(deviceId, {
+        id: deviceId,
+        ...this.newDevice
+      });
+
+    request.subscribe({
+      next: (device) => {
+        this.devices.update(devices => {
+          if (deviceId === null) {
+            return [...devices, device];
+          }
+
+          return devices.map(existingDevice =>
+            existingDevice.id === device.id ? device : existingDevice
+          );
+        });
+
+        this.newDevice = {
+          manufacturer: '',
+          model: '',
+          deviceType: '',
+          serialNumber: '',
+          customerId: 0,
+          active: true
+        };
+
+        this.editingDeviceId.set(null);
+        this.showDeviceForm.set(false);
+
+        console.log('Device saved:', device);
+      },
+      error: (error) => {
+        console.error('Error saving device:', error);
+      }
+    });
+  }
+
+  editDevice(device: Device): void {
+    this.newDevice = {
+      manufacturer: device.manufacturer,
+      model: device.model,
+      deviceType: device.deviceType,
+      serialNumber: device.serialNumber ?? '',
+      customerId: device.customerId,
+      active: device.active
+    };
+
+    this.editingDeviceId.set(device.id);
+    this.showDeviceForm.set(true);
+  }
+
+  archiveDevice(device: Device): void {
+    const confirmed = confirm(
+      `Are you sure you want to archive this ${device.manufacturer} ${device.model}?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.deviceService.archiveDevice(device.id).subscribe({
+      next: () => {
+        this.devices.update(devices =>
+          devices.map(existingDevice =>
+            existingDevice.id === device.id
+              ? { ...existingDevice, active: false }
+              : existingDevice
+          )
+        );
+
+        console.log('Device archived:', device.id);
+      },
+      error: (error) => {
+        console.error('Error archiving device:', error);
       }
     });
   }

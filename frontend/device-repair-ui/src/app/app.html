@@ -174,7 +174,49 @@
           <h2>Registered Devices</h2>
           <p>Devices currently registered in your repair system.</p>
         </div>
+
+        <button type="button" class="primary-button" (click)="showDeviceForm.set(true)">
+          + Register Device
+        </button>
       </div>
+
+      @if (showDeviceForm()) {
+      <div class="customer-form">
+        <h3>{{ editingDeviceId() === null ? 'Register New Device' : 'Edit Device' }}</h3>
+
+        <div class="form-fields">
+          <input type="text" placeholder="Manufacturer (e.g. Apple)" name="manufacturer"
+            [(ngModel)]="newDevice.manufacturer" required />
+
+          <input type="text" placeholder="Model (e.g. iPhone 14)" name="model" [(ngModel)]="newDevice.model" required />
+
+          <input type="text" placeholder="Device Type (e.g. Smartphone)" name="deviceType"
+            [(ngModel)]="newDevice.deviceType" required />
+
+          <input type="text" placeholder="Serial Number" name="serialNumber" [(ngModel)]="newDevice.serialNumber" />
+
+          <select name="customerId" [(ngModel)]="newDevice.customerId" required>
+            <option [ngValue]="0" disabled>Select a Customer</option>
+
+            @for (customer of activeCustomers(); track customer.id) {
+            <option [ngValue]="customer.id">
+              {{ customer.firstName }} {{ customer.lastName }}
+            </option>
+            }
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="primary-button" (click)="saveDevice()">
+            {{ editingDeviceId() === null ? 'Save Device' : 'Update Device' }}
+          </button>
+
+          <button type="button" (click)="showDeviceForm.set(false)">
+            Cancel
+          </button>
+        </div>
+      </div>
+      }
 
       <div class="table-wrapper">
         <table>
@@ -185,6 +227,8 @@
               <th>Device Type</th>
               <th>Serial Number</th>
               <th>Customer ID</th>
+              <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
@@ -196,10 +240,23 @@
               <td>{{ device.deviceType }}</td>
               <td>{{ device.serialNumber || 'Not provided' }}</td>
               <td>#{{ device.customerId }}</td>
+              <td>
+                <span class="status-badge" [class.ready]="device.active" [class.waiting]="!device.active">
+                  {{ device.active ? 'Active' : 'Archived' }}
+                </span>
+              </td>
+              <td>
+                <button type="button" class="primary-button" (click)="editDevice(device)">
+                  Edit
+                </button>
+                <button (click)="archiveDevice(device)" [disabled]="!device.active">
+                  Archive
+                </button>
+              </td>
             </tr>
             } @empty {
             <tr>
-              <td colspan="5">No devices registered yet.</td>
+              <td colspan="6">No devices registered yet.</td>
             </tr>
             }
           </tbody>
