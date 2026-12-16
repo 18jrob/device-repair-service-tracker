@@ -556,8 +556,15 @@
 
               <!-- Repair Status -->
               <td>
-                <select class="status-select" [ngModel]="ticket.status" (ngModelChange)="updateRepairStatus(ticket, $event)"
-                  [ngModelOptions]="{ standalone: true }" [disabled]="!ticket.active">
+                <select class="status-select" [class.status-received]="ticket.status === 'RECEIVED'"
+                  [class.status-diagnosing]="ticket.status === 'DIAGNOSING'"
+                  [class.status-waiting]="ticket.status === 'WAITING_FOR_PARTS'"
+                  [class.status-in-repair]="ticket.status === 'IN_REPAIR'"
+                  [class.status-ready]="ticket.status === 'READY_FOR_PICKUP'"
+                  [class.status-completed]="ticket.status === 'COMPLETED'"
+                  [class.status-cancelled]="ticket.status === 'CANCELLED'" [ngModel]="ticket.status"
+                  (ngModelChange)="updateRepairStatus(ticket, $event)" [ngModelOptions]="{ standalone: true }"
+                  [disabled]="!ticket.active">
 
                   <option value="RECEIVED">Received</option>
                   <option value="DIAGNOSING">Diagnosing</option>
