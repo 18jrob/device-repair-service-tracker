@@ -390,6 +390,40 @@ export class App implements OnInit {
     });
   }
 
+  updateRepairStatus(ticket: RepairTicket, status: string): void {
+    const updatedTicket: RepairTicket = {
+      ...ticket,
+      status,
+      dateCompleted: status === 'COMPLETED' && !ticket.dateCompleted
+        ? new Date(
+          Date.now() - new Date().getTimezoneOffset() * 60000
+        ).toISOString().slice(0, 16)
+        : ticket.dateCompleted
+    };
+
+    this.repairTicketService.updateRepairTicket(
+      ticket.id,
+      updatedTicket
+    ).subscribe({
+      next: (updatedTicket) => {
+        this.repairTickets.update(tickets =>
+          tickets.map(existingTicket =>
+            existingTicket.id === updatedTicket.id
+              ? updatedTicket
+              : existingTicket
+          )
+        );
+
+        this.selectedRepairTicket.set(updatedTicket);
+
+        console.log('Repair status updated:', updatedTicket);
+      },
+      error: (error) => {
+        console.error('Error updating repair status:', error);
+      }
+    });
+  }
+
   viewRepairTicket(ticket: RepairTicket): void {
     this.selectedRepairTicket.set(ticket);
   }

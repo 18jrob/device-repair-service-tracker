@@ -556,9 +556,17 @@
 
               <!-- Repair Status -->
               <td>
-                <span class="status-badge">
-                  {{ ticket.status.replaceAll('_', ' ') }}
-                </span>
+                <select [ngModel]="ticket.status" (ngModelChange)="updateRepairStatus(ticket, $event)"
+                  [ngModelOptions]="{ standalone: true }" [disabled]="!ticket.active">
+
+                  <option value="RECEIVED">Received</option>
+                  <option value="DIAGNOSING">Diagnosing</option>
+                  <option value="WAITING_FOR_PARTS">Waiting for Parts</option>
+                  <option value="IN_REPAIR">In Repair</option>
+                  <option value="READY_FOR_PICKUP">Ready for Pickup</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
               </td>
 
               <!-- Archive Status -->
