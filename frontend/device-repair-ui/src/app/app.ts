@@ -17,9 +17,18 @@ export class App implements OnInit {
   protected activeCustomers = () =>
     this.customers().filter(customer => customer.active);
   protected devices = signal<Device[]>([]);
+  protected selectedTicketCustomerId = signal<number>(0);
+
+  protected activeDevicesForTicket = () =>
+    this.devices().filter(device =>
+      device.active &&
+      device.customerId === this.selectedTicketCustomerId()
+    );
   protected repairTickets = signal<RepairTicket[]>([]);
   protected showCustomerForm = signal(false);
   protected showDeviceForm = signal(false);
+  protected showRepairTicketForm = signal(false);
+  protected editingRepairTicketId = signal<number | null>(null);
   protected editingDeviceId = signal<number | null>(null);
   protected newDevice = {
     manufacturer: '',
@@ -35,6 +44,15 @@ export class App implements OnInit {
     lastName: '',
     email: '',
     phone: '',
+    active: true
+  };
+  protected newRepairTicket = {
+    problemDescription: '',
+    status: 'RECEIVED',
+    estimatedCost: null as number | null,
+    dateReceived: new Date().toISOString().slice(0, 16),
+    dateCompleted: null as string | null,
+    deviceId: 0,
     active: true
   };
 
@@ -265,4 +283,85 @@ export class App implements OnInit {
     });
   }
 
+  onTicketCustomerChange(customerId: number): void {
+    this.selectedTicketCustomerId.set(customerId);
+    this.newRepairTicket.deviceId = 0;
+  }
+
+  saveRepairTicket(): void {
+    const ticketId = this.editingRepairTicketId();
+
+    if (
+      this.newRepairTicket.status === 'COMPLETED' &&
+      !this.newRepairTicket.dateCompleted
+    ) {
+      const now = new Date();
+
+      this.newRepairTicket.dateCompleted = new Date(
+        now.getTime() - now.getTimezoneOffset() * 60000
+      ).toISOString().slice(0, 16);
+    }
+
+    const request = ticketId === null
+      ? this.repairTicketService.createRepairTicket(this.newRepairTicket)
+      : this.repairTicketService.updateRepairTicket(ticketId, {
+        id: ticketId,
+        ...this.newRepairTicket
+      });
+
+    request.subscribe({
+      next: (ticket) => {
+        this.repairTickets.update(tickets => {
+          if (ticketId === null) {
+            return [...tickets, ticket];
+          }
+
+          return tickets.map(existingTicket =>
+            existingTicket.id === ticket.id ? ticket : existingTicket
+          );
+        });
+
+        this.newRepairTicket = {
+          problemDescription: '',
+          status: 'RECEIVED',
+          estimatedCost: null,
+          dateReceived: new Date().toISOString().slice(0, 16),
+          dateCompleted: null,
+          deviceId: 0,
+          active: true
+        };
+
+        this.selectedTicketCustomerId.set(0);
+        this.editingRepairTicketId.set(null);
+        this.showRepairTicketForm.set(false);
+
+        console.log('Repair ticket saved:', ticket);
+      },
+      error: (error) => {
+        console.error('Error saving repair ticket:', error);
+      }
+    });
+  }
+
+  editRepairTicket(ticket: RepairTicket): void {
+    const device = this.devices().find(
+      existingDevice => existingDevice.id === ticket.deviceId
+    );
+
+    this.newRepairTicket = {
+      problemDescription: ticket.problemDescription,
+      status: ticket.status,
+      estimatedCost: ticket.estimatedCost,
+      dateReceived: ticket.dateReceived.slice(0, 16),
+      dateCompleted: ticket.dateCompleted
+        ? ticket.dateCompleted.slice(0, 16)
+        : null,
+      deviceId: ticket.deviceId,
+      active: ticket.active
+    };
+
+    this.selectedTicketCustomerId.set(device?.customerId ?? 0);
+    this.editingRepairTicketId.set(ticket.id);
+    this.showRepairTicketForm.set(true);
+  }
 }
