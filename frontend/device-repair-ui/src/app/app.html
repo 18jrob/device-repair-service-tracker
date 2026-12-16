@@ -485,9 +485,19 @@
           <p>Complete repair ticket information.</p>
         </div>
 
-        <button (click)="selectedRepairTicket.set(null)">
-          Close Details
-        </button>
+        <div class="ticket-detail-actions">
+          <button (click)="editRepairTicket(ticket)">
+            Edit Ticket
+          </button>
+
+          <button (click)="archiveRepairTicket(ticket)" [disabled]="!ticket.active">
+            Archive Ticket
+          </button>
+
+          <button (click)="selectedRepairTicket.set(null)">
+            Close Details
+          </button>
+        </div>
       </div>
 
       <div class="ticket-details">
