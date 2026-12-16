@@ -26,7 +26,7 @@ export interface RepairStatusHistory {
 })
 export class RepairTicketService {
 
-  private apiUrl = 'http://localhost:8080/api/repair-tickets';
+  private apiUrl = 'https://repairdesk-api-zsw7.onrender.com/api/repair-tickets';
 
   constructor(private http: HttpClient) { }
 

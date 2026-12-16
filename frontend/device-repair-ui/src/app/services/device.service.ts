@@ -17,7 +17,7 @@ export interface Device {
 })
 export class DeviceService {
 
-  private apiUrl = 'http://localhost:8080/api/devices';
+  private apiUrl = 'https://repairdesk-api-zsw7.onrender.com/api/devices';
 
   constructor(private http: HttpClient) { }
 

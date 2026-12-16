@@ -16,7 +16,7 @@ export interface Customer {
 })
 export class CustomerService {
 
-  private apiUrl = 'http://localhost:8080/api/customers';
+  private apiUrl = 'https://repairdesk-api-zsw7.onrender.com/api/customers';
 
   constructor(private http: HttpClient) { }
 
