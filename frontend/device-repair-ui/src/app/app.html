@@ -649,6 +649,35 @@
         }
         }
       </div>
+
+            <div class="status-history-section">
+        <h3>Status History</h3>
+        <p class="history-description">
+          Track every status change made to this repair ticket.
+        </p>
+
+        @for (history of repairStatusHistory(); track history.id) {
+          <div class="status-history-item">
+            <div class="history-indicator"></div>
+
+            <div class="history-content">
+              <strong>
+                {{ formatRepairStatus(history.previousStatus) }}
+                →
+                {{ formatRepairStatus(history.newStatus) }}
+              </strong>
+
+              <span>
+                {{ history.changedAt | date:'medium' }}
+              </span>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty-history">
+            No status changes have been recorded yet.
+          </p>
+        }
+      </div>
     </section>
     }
 

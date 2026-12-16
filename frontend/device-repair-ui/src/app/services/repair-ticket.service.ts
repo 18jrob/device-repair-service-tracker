@@ -13,6 +13,14 @@ export interface RepairTicket {
   active: boolean;
 }
 
+export interface RepairStatusHistory {
+  id: number;
+  previousStatus: string | null;
+  newStatus: string;
+  changedAt: string;
+  repairTicketId: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -28,6 +36,12 @@ export class RepairTicketService {
 
   getRepairTicketById(id: number): Observable<RepairTicket> {
     return this.http.get<RepairTicket>(`${this.apiUrl}/${id}`);
+  }
+
+  getRepairStatusHistory(ticketId: number): Observable<RepairStatusHistory[]> {
+    return this.http.get<RepairStatusHistory[]>(
+      `${this.apiUrl}/${ticketId}/history`
+    );
   }
 
   createRepairTicket(ticket: Omit<RepairTicket, 'id'>): Observable<RepairTicket> {

@@ -1,12 +1,17 @@
 import { Component, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { CustomerService, Customer } from './services/customer.service';
 import { DeviceService, Device } from './services/device.service';
-import { RepairTicketService, RepairTicket } from './services/repair-ticket.service';
+import {
+  RepairTicketService,
+  RepairTicket,
+  RepairStatusHistory
+} from './services/repair-ticket.service';
 import { FormsModule } from '@angular/forms';
 
 @Component({
-  imports: [RouterOutlet, FormsModule],
+  imports: [RouterOutlet, FormsModule, DatePipe],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -30,6 +35,7 @@ export class App implements OnInit {
   protected showRepairTicketForm = signal(false);
   protected editingRepairTicketId = signal<number | null>(null);
   protected selectedRepairTicket = signal<RepairTicket | null>(null);
+  protected repairStatusHistory = signal<RepairStatusHistory[]>([]);
   protected editingDeviceId = signal<number | null>(null);
   protected selectedDevice = signal<Device | null>(null);
   protected newDevice = {
@@ -416,6 +422,15 @@ export class App implements OnInit {
 
         this.selectedRepairTicket.set(updatedTicket);
 
+        this.repairTicketService.getRepairStatusHistory(updatedTicket.id).subscribe({
+          next: (history) => {
+            this.repairStatusHistory.set(history);
+          },
+          error: (error) => {
+            console.error('Error refreshing repair status history:', error);
+          }
+        });
+
         console.log('Repair status updated:', updatedTicket);
       },
       error: (error) => {
@@ -426,6 +441,28 @@ export class App implements OnInit {
 
   viewRepairTicket(ticket: RepairTicket): void {
     this.selectedRepairTicket.set(ticket);
+    this.repairStatusHistory.set([]);
+
+    this.repairTicketService.getRepairStatusHistory(ticket.id).subscribe({
+      next: (history) => {
+        this.repairStatusHistory.set(history);
+        console.log('Repair status history loaded:', history);
+      },
+      error: (error) => {
+        console.error('Error loading repair status history:', error);
+      }
+    });
+  }
+
+  formatRepairStatus(status: string | null): string {
+    if (!status) {
+      return 'Initial Status';
+    }
+
+    return status
+      .split('_')
+      .map(word => word.charAt(0) + word.slice(1).toLowerCase())
+      .join(' ');
   }
 
   editRepairTicket(ticket: RepairTicket): void {

@@ -513,3 +513,77 @@ tbody tr:last-child td {
   color: #991b1b;
   border-color: #fca5a5;
 }
+
+/* Repair Status History Timeline */
+
+.status-history-section {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e8edf4;
+}
+
+.status-history-section h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #1e293b;
+}
+
+.history-description {
+  margin: 0 0 24px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.status-history-item {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.status-history-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 15px;
+  bottom: 0;
+  width: 2px;
+  background: #dbeafe;
+}
+
+.history-indicator {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  border: 3px solid #bfdbfe;
+  border-radius: 50%;
+  background: #2563eb;
+}
+
+.history-content {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.history-content strong {
+  color: #334155;
+  font-size: 13px;
+}
+
+.history-content span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.empty-history {
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  color: #64748b;
+  font-size: 13px;
+}
