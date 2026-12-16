@@ -31,6 +31,7 @@ export class App implements OnInit {
   protected editingRepairTicketId = signal<number | null>(null);
   protected selectedRepairTicket = signal<RepairTicket | null>(null);
   protected editingDeviceId = signal<number | null>(null);
+  protected selectedDevice = signal<Device | null>(null);
   protected newDevice = {
     manufacturer: '',
     model: '',
@@ -255,6 +256,10 @@ export class App implements OnInit {
         console.error('Error saving device:', error);
       }
     });
+  }
+
+  viewDevice(device: Device): void {
+    this.selectedDevice.set(device);
   }
 
   editDevice(device: Device): void {

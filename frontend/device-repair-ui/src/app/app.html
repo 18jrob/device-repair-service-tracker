@@ -308,7 +308,11 @@
             @for (device of devices(); track device.id) {
             <tr>
               <td>{{ device.manufacturer }}</td>
-              <td>{{ device.model }}</td>
+              <td>
+                <button class="ticket-link" (click)="viewDevice(device)">
+                  {{ device.model }}
+                </button>
+              </td>
               <td>{{ device.deviceType }}</td>
               <td>{{ device.serialNumber || 'Not provided' }}</td>
               <td>#{{ device.customerId }}</td>
@@ -335,6 +339,60 @@
         </table>
       </div>
     </section>
+
+    @if (selectedDevice(); as device) {
+    <section class="tickets-section">
+      <div class="section-header">
+        <div>
+          <h2>{{ device.manufacturer }} {{ device.model }}</h2>
+          <p>Device Profile and Repair History</p>
+        </div>
+
+        <button (click)="selectedDevice.set(null)">
+          Close Profile
+        </button>
+      </div>
+
+      <div class="ticket-details">
+        <p><strong>Manufacturer:</strong> {{ device.manufacturer }}</p>
+        <p><strong>Model:</strong> {{ device.model }}</p>
+        <p><strong>Device Type:</strong> {{ device.deviceType }}</p>
+        <p><strong>Serial Number:</strong> {{ device.serialNumber || 'Not provided' }}</p>
+        <p><strong>Device ID:</strong> #{{ device.id }}</p>
+        <p><strong>Status:</strong> {{ device.active ? 'Active' : 'Archived' }}</p>
+      </div>
+
+      <h3>Registered Owner</h3>
+
+      @for (customer of customers(); track customer.id) {
+      @if (customer.id === device.customerId) {
+      <div class="customer-history-item">
+        <p><strong>Name:</strong> {{ customer.firstName }} {{ customer.lastName }}</p>
+        <p><strong>Email:</strong> {{ customer.email }}</p>
+        <p><strong>Phone:</strong> {{ customer.phone }}</p>
+      </div>
+      }
+      }
+
+      <h3>Repair History</h3>
+
+      @for (ticket of repairTickets(); track ticket.id) {
+      @if (ticket.deviceId === device.id) {
+      <div class="customer-history-item">
+        <p><strong>Ticket:</strong> #R-{{ ticket.id }}</p>
+        <p><strong>Issue:</strong> {{ ticket.problemDescription }}</p>
+        <p><strong>Status:</strong> {{ ticket.status.replaceAll('_', ' ') }}</p>
+        <p><strong>Estimated Cost:</strong> {{ ticket.estimatedCost ?? 'Not specified' }}</p>
+        <p><strong>Date Received:</strong> {{ ticket.dateReceived }}</p>
+        <p><strong>Date Completed:</strong> {{ ticket.dateCompleted ?? 'Not completed' }}</p>
+        <p><strong>Ticket Status:</strong> {{ ticket.active ? 'Active' : 'Archived' }}</p>
+      </div>
+      }
+      } @empty {
+      <p>No repair tickets registered in the system.</p>
+      }
+    </section>
+    }
 
     @if (showRepairTicketForm()) {
     <section class="form-section">
