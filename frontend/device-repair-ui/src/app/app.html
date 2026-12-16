@@ -414,7 +414,11 @@
           <tbody>
             @for (ticket of repairTickets(); track ticket.id) {
             <tr>
-              <td>#R-{{ ticket.id }}</td>
+              <td>
+                <button class="ticket-link" (click)="viewRepairTicket(ticket)">
+                  #R-{{ ticket.id }}
+                </button>
+              </td>
 
               <td>
                 @for (device of devices(); track device.id) {
@@ -472,6 +476,44 @@
         </table>
       </div>
     </section>
+
+    @if (selectedRepairTicket(); as ticket) {
+    <section class="tickets-section">
+      <div class="section-header">
+        <div>
+          <h2>Repair Ticket #R-{{ ticket.id }}</h2>
+          <p>Complete repair ticket information.</p>
+        </div>
+
+        <button (click)="selectedRepairTicket.set(null)">
+          Close Details
+        </button>
+      </div>
+
+      <div class="ticket-details">
+        <p><strong>Issue:</strong> {{ ticket.problemDescription }}</p>
+        <p><strong>Status:</strong> {{ ticket.status.replaceAll('_', ' ') }}</p>
+        <p><strong>Estimated Cost:</strong> {{ ticket.estimatedCost ?? 'Not specified' }}</p>
+        <p><strong>Date Received:</strong> {{ ticket.dateReceived }}</p>
+        <p><strong>Date Completed:</strong> {{ ticket.dateCompleted ?? 'Not completed' }}</p>
+
+        @for (device of devices(); track device.id) {
+        @if (device.id === ticket.deviceId) {
+        <p><strong>Device:</strong> {{ device.manufacturer }} {{ device.model }}</p>
+        <p><strong>Serial Number:</strong> {{ device.serialNumber }}</p>
+
+        @for (customer of customers(); track customer.id) {
+        @if (customer.id === device.customerId) {
+        <p><strong>Customer:</strong> {{ customer.firstName }} {{ customer.lastName }}</p>
+        <p><strong>Email:</strong> {{ customer.email }}</p>
+        <p><strong>Phone:</strong> {{ customer.phone }}</p>
+        }
+        }
+        }
+        }
+      </div>
+    </section>
+    }
 
     <router-outlet />
 

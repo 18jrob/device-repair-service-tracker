@@ -29,6 +29,7 @@ export class App implements OnInit {
   protected showDeviceForm = signal(false);
   protected showRepairTicketForm = signal(false);
   protected editingRepairTicketId = signal<number | null>(null);
+  protected selectedRepairTicket = signal<RepairTicket | null>(null);
   protected editingDeviceId = signal<number | null>(null);
   protected newDevice = {
     manufacturer: '',
@@ -377,6 +378,10 @@ export class App implements OnInit {
         console.error('Error saving repair ticket:', error);
       }
     });
+  }
+
+  viewRepairTicket(ticket: RepairTicket): void {
+    this.selectedRepairTicket.set(ticket);
   }
 
   editRepairTicket(ticket: RepairTicket): void {
