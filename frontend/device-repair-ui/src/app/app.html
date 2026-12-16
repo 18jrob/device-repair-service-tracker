@@ -62,26 +62,44 @@
 
       <article class="stat-card">
         <span class="stat-label">Total Repairs</span>
-        <strong class="stat-number">128</strong>
+        <strong class="stat-number">{{ getTotalRepairs() }}</strong>
         <span class="stat-description">All repair tickets</span>
       </article>
 
       <article class="stat-card">
         <span class="stat-label">Awaiting Diagnosis</span>
-        <strong class="stat-number">12</strong>
+        <strong class="stat-number">{{ getAwaitingDiagnosis() }}</strong>
         <span class="stat-description">Needs inspection</span>
       </article>
 
       <article class="stat-card">
         <span class="stat-label">In Progress</span>
-        <strong class="stat-number">24</strong>
+        <strong class="stat-number">{{ getInProgressRepairs() }}</strong>
         <span class="stat-description">Currently being repaired</span>
       </article>
 
       <article class="stat-card">
         <span class="stat-label">Ready for Pickup</span>
-        <strong class="stat-number">8</strong>
+        <strong class="stat-number">{{ getReadyForPickup() }}</strong>
         <span class="stat-description">Awaiting customers</span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Completed Repairs</span>
+        <strong class="stat-number">{{ getCompletedRepairs() }}</strong>
+        <span class="stat-description">Successfully completed</span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Total Customers</span>
+        <strong class="stat-number">{{ getTotalCustomers() }}</strong>
+        <span class="stat-description">Active registered customers</span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Registered Devices</span>
+        <strong class="stat-number">{{ getTotalDevices() }}</strong>
+        <span class="stat-description">Active registered devices</span>
       </article>
 
     </section>

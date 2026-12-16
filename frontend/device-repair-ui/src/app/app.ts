@@ -92,6 +92,42 @@ export class App implements OnInit {
     });
   }
 
+  getTotalRepairs(): number {
+    return this.repairTickets().length;
+  }
+
+  getTotalCustomers(): number {
+    return this.customers().filter(customer => customer.active).length;
+  }
+
+  getTotalDevices(): number {
+    return this.devices().filter(device => device.active).length;
+  }
+
+  getAwaitingDiagnosis(): number {
+    return this.repairTickets().filter(
+      ticket => ticket.active && ticket.status === 'RECEIVED'
+    ).length;
+  }
+
+  getInProgressRepairs(): number {
+    return this.repairTickets().filter(
+      ticket => ticket.active && ticket.status === 'IN_REPAIR'
+    ).length;
+  }
+
+  getReadyForPickup(): number {
+    return this.repairTickets().filter(
+      ticket => ticket.active && ticket.status === 'READY_FOR_PICKUP'
+    ).length;
+  }
+
+  getCompletedRepairs(): number {
+    return this.repairTickets().filter(
+      ticket => ticket.active && ticket.status === 'COMPLETED'
+    ).length;
+  }
+
   saveCustomer(): void {
     const customerId = this.editingCustomerId();
 
