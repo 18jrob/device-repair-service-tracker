@@ -158,7 +158,11 @@
           <tbody>
             @for (customer of customers(); track customer.id) {
             <tr>
-              <td>{{ customer.firstName }} {{ customer.lastName }}</td>
+              <td>
+                <button class="ticket-link" (click)="viewCustomer(customer)">
+                  {{ customer.firstName }} {{ customer.lastName }}
+                </button>
+              </td>
               <td>{{ customer.email }}</td>
               <td>{{ customer.phone }}</td>
               <td>
@@ -184,6 +188,56 @@
         </table>
       </div>
     </section>
+
+    @if (selectedCustomer(); as customer) {
+    <section class="tickets-section">
+      <div class="section-header">
+        <div>
+          <h2>{{ customer.firstName }} {{ customer.lastName }}</h2>
+          <p>Customer Profile and Repair History</p>
+        </div>
+
+        <button (click)="selectedCustomer.set(null)">
+          Close Profile
+        </button>
+      </div>
+
+      <div class="ticket-details">
+        <p><strong>Email:</strong> {{ customer.email }}</p>
+        <p><strong>Phone:</strong> {{ customer.phone }}</p>
+        <p><strong>Customer ID:</strong> #{{ customer.id }}</p>
+        <p><strong>Account Status:</strong> {{ customer.active ? 'Active' : 'Archived' }}</p>
+      </div>
+
+      <h3>Registered Devices</h3>
+
+      @for (device of devices(); track device.id) {
+      @if (device.customerId === customer.id) {
+      <div class="customer-history-item">
+        <p><strong>Device:</strong> {{ device.manufacturer }} {{ device.model }}</p>
+        <p><strong>Serial Number:</strong> {{ device.serialNumber }}</p>
+        <p><strong>Device Status:</strong> {{ device.active ? 'Active' : 'Archived' }}</p>
+
+        <h4>Repair History</h4>
+
+        @for (ticket of repairTickets(); track ticket.id) {
+        @if (ticket.deviceId === device.id) {
+        <p>
+          <strong>#R-{{ ticket.id }}:</strong>
+          {{ ticket.problemDescription }}
+          — {{ ticket.status.replaceAll('_', ' ') }}
+        </p>
+        }
+        } @empty {
+        <p>No repair tickets found.</p>
+        }
+      </div>
+      }
+      } @empty {
+      <p>This customer has no registered devices.</p>
+      }
+    </section>
+    }
 
     <!-- Registered Devices -->
     <section class="tickets-section">

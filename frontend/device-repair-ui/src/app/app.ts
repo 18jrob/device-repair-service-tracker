@@ -40,6 +40,7 @@ export class App implements OnInit {
     active: true
   };
   protected editingCustomerId = signal<number | null>(null);
+  protected selectedCustomer = signal<Customer | null>(null);
   protected newCustomer = {
     firstName: '',
     lastName: '',
@@ -168,6 +169,10 @@ export class App implements OnInit {
         console.error('Error saving customer:', error);
       }
     });
+  }
+
+  viewCustomer(customer: Customer): void {
+    this.selectedCustomer.set(customer);
   }
 
   editCustomer(customer: Customer): void {
