@@ -556,7 +556,7 @@
 
               <!-- Repair Status -->
               <td>
-                <select [ngModel]="ticket.status" (ngModelChange)="updateRepairStatus(ticket, $event)"
+                <select class="status-select" [ngModel]="ticket.status" (ngModelChange)="updateRepairStatus(ticket, $event)"
                   [ngModelOptions]="{ standalone: true }" [disabled]="!ticket.active">
 
                   <option value="RECEIVED">Received</option>
