@@ -47,10 +47,113 @@
         <h1>Dashboard</h1>
       </div>
 
-      <button type="button" class="primary-button" (click)="showRepairTicketForm.set(true)">
+      <button type="button" class="primary-button"
+        (click)="showBottomRepairTicketForm.set(false); showTopRepairTicketForm.set(true)">
         + New Repair Ticket
       </button>
     </header>
+
+    @if (showTopRepairTicketForm()) {
+    <section class="form-section">
+      <div class="section-header">
+        <h2>
+          {{ editingRepairTicketId() === null
+          ? 'Create Repair Ticket'
+          : 'Edit Repair Ticket' }}
+        </h2>
+        <button (click)="showTopRepairTicketForm.set(false)">
+          Cancel
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label for="ticketCustomer">Customer</label>
+        <select id="ticketCustomer" [ngModel]="selectedTicketCustomerId()"
+          (ngModelChange)="onTicketCustomerChange($event)" name="ticketCustomer" required>
+
+          <option [ngValue]="0" disabled>Select a customer</option>
+
+          @for (customer of activeCustomers(); track customer.id) {
+          <option [ngValue]="customer.id">
+            {{ customer.firstName }} {{ customer.lastName }}
+          </option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="ticketDevice">Device</label>
+        <select id="ticketDevice" [(ngModel)]="newRepairTicket.deviceId" name="ticketDevice" required>
+
+          <option [ngValue]="0" disabled>Select a device</option>
+
+          @for (device of activeDevicesForTicket(); track device.id) {
+          <option [ngValue]="device.id">
+            {{ device.manufacturer }} {{ device.model }}
+            ({{ device.deviceType }})
+          </option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="problemDescription">Problem Description</label>
+        <textarea id="problemDescription" [(ngModel)]="newRepairTicket.problemDescription" name="problemDescription"
+          rows="4" placeholder="Describe the customer's reported issue..." required>
+  </textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="ticketStatus">Repair Status</label>
+        <select id="ticketStatus" [(ngModel)]="newRepairTicket.status" name="ticketStatus" required>
+
+          <option value="RECEIVED">Received</option>
+          <option value="DIAGNOSING">Diagnosing</option>
+          <option value="WAITING_FOR_PARTS">Waiting for Parts</option>
+          <option value="IN_REPAIR">In Repair</option>
+          <option value="READY_FOR_PICKUP">Ready for Pickup</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="estimatedCost">Estimated Repair Cost ($)</label>
+        <input type="number" id="estimatedCost" [(ngModel)]="newRepairTicket.estimatedCost" name="estimatedCost" min="0"
+          step="0.01" placeholder="Enter estimated cost">
+      </div>
+
+      <div class="form-group">
+        <label for="dateReceived">Date Received</label>
+        <input type="datetime-local" id="dateReceived" [(ngModel)]="newRepairTicket.dateReceived" name="dateReceived"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label for="dateCompleted">Date Completed</label>
+        <input type="datetime-local" id="dateCompleted" [(ngModel)]="newRepairTicket.dateCompleted"
+          name="dateCompleted">
+      </div>
+
+      <div class="form-actions">
+        <button (click)="saveRepairTicket()" [disabled]="
+      !selectedTicketCustomerId() ||
+      !newRepairTicket.deviceId ||
+      !newRepairTicket.problemDescription.trim() ||
+      !newRepairTicket.dateReceived
+    ">
+          {{ editingRepairTicketId() === null
+          ? 'Create Repair Ticket'
+          : 'Update Repair Ticket' }}
+        </button>
+
+        <button type="button" (click)="showTopRepairTicketForm.set(false)">
+          Cancel
+        </button>
+      </div>
+
+    </section>
+    }
 
     <section class="welcome-section">
       <div>
@@ -426,120 +529,126 @@
     </section>
     }
 
-    @if (showRepairTicketForm()) {
-    <section class="form-section">
-      <div class="section-header">
-        <h2>
-          {{ editingRepairTicketId() === null
-          ? 'Create Repair Ticket'
-          : 'Edit Repair Ticket' }}
-        </h2>
-        <button (click)="showRepairTicketForm.set(false)">
-          Cancel
-        </button>
-      </div>
 
-      <div class="form-group">
-        <label for="ticketCustomer">Customer</label>
-        <select id="ticketCustomer" [ngModel]="selectedTicketCustomerId()"
-          (ngModelChange)="onTicketCustomerChange($event)" name="ticketCustomer" required>
-
-          <option [ngValue]="0" disabled>Select a customer</option>
-
-          @for (customer of activeCustomers(); track customer.id) {
-          <option [ngValue]="customer.id">
-            {{ customer.firstName }} {{ customer.lastName }}
-          </option>
-          }
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="ticketDevice">Device</label>
-        <select id="ticketDevice" [(ngModel)]="newRepairTicket.deviceId" name="ticketDevice" required>
-
-          <option [ngValue]="0" disabled>Select a device</option>
-
-          @for (device of activeDevicesForTicket(); track device.id) {
-          <option [ngValue]="device.id">
-            {{ device.manufacturer }} {{ device.model }}
-            ({{ device.deviceType }})
-          </option>
-          }
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="problemDescription">Problem Description</label>
-        <textarea id="problemDescription" [(ngModel)]="newRepairTicket.problemDescription" name="problemDescription"
-          rows="4" placeholder="Describe the customer's reported issue..." required>
-  </textarea>
-      </div>
-
-      <div class="form-group">
-        <label for="ticketStatus">Repair Status</label>
-        <select id="ticketStatus" [(ngModel)]="newRepairTicket.status" name="ticketStatus" required>
-
-          <option value="RECEIVED">Received</option>
-          <option value="DIAGNOSING">Diagnosing</option>
-          <option value="WAITING_FOR_PARTS">Waiting for Parts</option>
-          <option value="IN_REPAIR">In Repair</option>
-          <option value="READY_FOR_PICKUP">Ready for Pickup</option>
-          <option value="COMPLETED">Completed</option>
-          <option value="CANCELLED">Cancelled</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="estimatedCost">Estimated Repair Cost ($)</label>
-        <input type="number" id="estimatedCost" [(ngModel)]="newRepairTicket.estimatedCost" name="estimatedCost" min="0"
-          step="0.01" placeholder="Enter estimated cost">
-      </div>
-
-      <div class="form-group">
-        <label for="dateReceived">Date Received</label>
-        <input type="datetime-local" id="dateReceived" [(ngModel)]="newRepairTicket.dateReceived" name="dateReceived"
-          required>
-      </div>
-
-      <div class="form-group">
-        <label for="dateCompleted">Date Completed</label>
-        <input type="datetime-local" id="dateCompleted" [(ngModel)]="newRepairTicket.dateCompleted"
-          name="dateCompleted">
-      </div>
-
-      <div class="form-actions">
-        <button (click)="saveRepairTicket()" [disabled]="
-      !selectedTicketCustomerId() ||
-      !newRepairTicket.deviceId ||
-      !newRepairTicket.problemDescription.trim() ||
-      !newRepairTicket.dateReceived
-    ">
-          {{ editingRepairTicketId() === null
-          ? 'Create Repair Ticket'
-          : 'Update Repair Ticket' }}
-        </button>
-
-        <button type="button" (click)="showRepairTicketForm.set(false)">
-          Cancel
-        </button>
-      </div>
-
-    </section>
-    }
 
     <!-- Recent Tickets -->
     <section class="tickets-section">
+
+
+
       <div class="section-header">
         <div>
           <h2>Recent Repair Tickets</h2>
           <p>Keep track of your latest repair activity.</p>
         </div>
 
-        <button (click)="showRepairTicketForm.set(true)">
+        <button (click)="showTopRepairTicketForm.set(false); showBottomRepairTicketForm.set(true)">
           + New Repair Ticket
         </button>
       </div>
+
+      @if (showBottomRepairTicketForm()) {
+      <section class="form-section">
+        <div class="section-header">
+          <h2>
+            {{ editingRepairTicketId() === null
+            ? 'Create Repair Ticket'
+            : 'Edit Repair Ticket' }}
+          </h2>
+          <button (click)="showBottomRepairTicketForm.set(false)">
+            Cancel
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label for="ticketCustomer">Customer</label>
+          <select id="ticketCustomer" [ngModel]="selectedTicketCustomerId()"
+            (ngModelChange)="onTicketCustomerChange($event)" name="ticketCustomer" required>
+
+            <option [ngValue]="0" disabled>Select a customer</option>
+
+            @for (customer of activeCustomers(); track customer.id) {
+            <option [ngValue]="customer.id">
+              {{ customer.firstName }} {{ customer.lastName }}
+            </option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ticketDevice">Device</label>
+          <select id="ticketDevice" [(ngModel)]="newRepairTicket.deviceId" name="ticketDevice" required>
+
+            <option [ngValue]="0" disabled>Select a device</option>
+
+            @for (device of activeDevicesForTicket(); track device.id) {
+            <option [ngValue]="device.id">
+              {{ device.manufacturer }} {{ device.model }}
+              ({{ device.deviceType }})
+            </option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="problemDescription">Problem Description</label>
+          <textarea id="problemDescription" [(ngModel)]="newRepairTicket.problemDescription" name="problemDescription"
+            rows="4" placeholder="Describe the customer's reported issue..." required>
+  </textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="ticketStatus">Repair Status</label>
+          <select id="ticketStatus" [(ngModel)]="newRepairTicket.status" name="ticketStatus" required>
+
+            <option value="RECEIVED">Received</option>
+            <option value="DIAGNOSING">Diagnosing</option>
+            <option value="WAITING_FOR_PARTS">Waiting for Parts</option>
+            <option value="IN_REPAIR">In Repair</option>
+            <option value="READY_FOR_PICKUP">Ready for Pickup</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="estimatedCost">Estimated Repair Cost ($)</label>
+          <input type="number" id="estimatedCost" [(ngModel)]="newRepairTicket.estimatedCost" name="estimatedCost"
+            min="0" step="0.01" placeholder="Enter estimated cost">
+        </div>
+
+        <div class="form-group">
+          <label for="dateReceived">Date Received</label>
+          <input type="datetime-local" id="dateReceived" [(ngModel)]="newRepairTicket.dateReceived" name="dateReceived"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="dateCompleted">Date Completed</label>
+          <input type="datetime-local" id="dateCompleted" [(ngModel)]="newRepairTicket.dateCompleted"
+            name="dateCompleted">
+        </div>
+
+        <div class="form-actions">
+          <button (click)="saveRepairTicket()" [disabled]="
+      !selectedTicketCustomerId() ||
+      !newRepairTicket.deviceId ||
+      !newRepairTicket.problemDescription.trim() ||
+      !newRepairTicket.dateReceived
+    ">
+            {{ editingRepairTicketId() === null
+            ? 'Create Repair Ticket'
+            : 'Update Repair Ticket' }}
+          </button>
+
+          <button type="button" (click)="showBottomRepairTicketForm.set(false)">
+            Cancel
+          </button>
+        </div>
+
+      </section>
+      }
+
 
       <div class="search-container">
         <input type="search" placeholder="Search by ticket number, customer, device, issue, or status..."
@@ -653,6 +762,7 @@
       </div>
     </section>
 
+
     @if (selectedRepairTicket(); as ticket) {
     <section class="tickets-section">
       <div class="section-header">
@@ -675,7 +785,6 @@
           </button>
         </div>
       </div>
-
       <div class="ticket-details">
         <p><strong>Issue:</strong> {{ ticket.problemDescription }}</p>
         <p><strong>Status:</strong> {{ ticket.status.replaceAll('_', ' ') }}</p>
