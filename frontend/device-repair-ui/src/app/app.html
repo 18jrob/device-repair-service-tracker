@@ -117,6 +117,19 @@
         </button>
       </div>
 
+      <div class="search-container">
+        <input type="search" placeholder="Search customers by name, email, or phone..." [ngModel]="customerSearch()"
+          (ngModelChange)="customerSearch.set($event)" />
+      </div>
+
+      <div class="sort-container">
+        <label for="customerSort">Sort by:</label>
+        <select id="customerSort" [ngModel]="customerSort()" (ngModelChange)="customerSort.set($event)">
+          <option value="name">Name (A–Z)</option>
+          <option value="newest">Newest First</option>
+        </select>
+      </div>
+
       @if (showCustomerForm()) {
       <div class="customer-form">
         <h3>{{ editingCustomerId() === null ? 'Register New Customer' : 'Edit Customer' }}</h3>
@@ -156,7 +169,7 @@
           </thead>
 
           <tbody>
-            @for (customer of customers(); track customer.id) {
+            @for (customer of filteredCustomers(); track customer.id) {
             <tr>
               <td>
                 <button class="ticket-link" (click)="viewCustomer(customer)">
@@ -181,7 +194,9 @@
             </tr>
             } @empty {
             <tr>
-              <td colspan="5">No customers registered yet.</td>
+              <td colspan="5">
+                {{ customerSearch() ? 'No customers match your search.' : 'No customers registered yet.' }}
+              </td>
             </tr>
             }
           </tbody>
@@ -252,6 +267,19 @@
         </button>
       </div>
 
+      <div class="search-container">
+        <input type="search" placeholder="Search devices by manufacturer, model, type, or serial number..."
+          [ngModel]="deviceSearch()" (ngModelChange)="deviceSearch.set($event)" />
+      </div>
+
+      <div class="sort-container">
+        <label for="deviceSort">Sort by:</label>
+        <select id="deviceSort" [ngModel]="deviceSort()" (ngModelChange)="deviceSort.set($event)">
+          <option value="manufacturer">Manufacturer (A–Z)</option>
+          <option value="newest">Newest First</option>
+        </select>
+      </div>
+
       @if (showDeviceForm()) {
       <div class="customer-form">
         <h3>{{ editingDeviceId() === null ? 'Register New Device' : 'Edit Device' }}</h3>
@@ -305,7 +333,7 @@
           </thead>
 
           <tbody>
-            @for (device of devices(); track device.id) {
+            @for (device of activeDevices(); track device.id) {
             <tr>
               <td>{{ device.manufacturer }}</td>
               <td>
@@ -332,7 +360,9 @@
             </tr>
             } @empty {
             <tr>
-              <td colspan="6">No devices registered yet.</td>
+              <td colspan="7">
+                {{ deviceSearch() ? 'No devices match your search.' : 'No devices registered yet.' }}
+              </td>
             </tr>
             }
           </tbody>
@@ -509,6 +539,20 @@
         </button>
       </div>
 
+      <div class="search-container">
+        <input type="search" placeholder="Search by ticket number, customer, device, issue, or status..."
+          [ngModel]="repairTicketSearch()" (ngModelChange)="repairTicketSearch.set($event)" />
+      </div>
+
+      <div class="sort-container">
+        <label for="repairTicketSort">Sort by:</label>
+        <select id="repairTicketSort" [ngModel]="repairTicketSort()" (ngModelChange)="repairTicketSort.set($event)">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="status">Status</option>
+        </select>
+      </div>
+
       <div class="table-wrapper">
         <table>
           <thead>
@@ -524,7 +568,7 @@
           </thead>
 
           <tbody>
-            @for (ticket of repairTickets(); track ticket.id) {
+            @for (ticket of filteredRepairTickets(); track ticket.id) {
             <tr>
               <td>
                 <button class="ticket-link" (click)="viewRepairTicket(ticket)">
@@ -596,7 +640,10 @@
             </tr>
             } @empty {
             <tr>
-              <td colspan="7">No repair tickets registered yet.</td>
+              <td colspan="7">
+                {{ repairTicketSearch() ? 'No repair tickets match your search.' : 'No repair tickets registered yet.'
+                }}
+                </td>
             </tr>
             }
           </tbody>
@@ -650,32 +697,32 @@
         }
       </div>
 
-            <div class="status-history-section">
+      <div class="status-history-section">
         <h3>Status History</h3>
         <p class="history-description">
           Track every status change made to this repair ticket.
         </p>
 
         @for (history of repairStatusHistory(); track history.id) {
-          <div class="status-history-item">
-            <div class="history-indicator"></div>
+        <div class="status-history-item">
+          <div class="history-indicator"></div>
 
-            <div class="history-content">
-              <strong>
-                {{ formatRepairStatus(history.previousStatus) }}
-                →
-                {{ formatRepairStatus(history.newStatus) }}
-              </strong>
+          <div class="history-content">
+            <strong>
+              {{ formatRepairStatus(history.previousStatus) }}
+              →
+              {{ formatRepairStatus(history.newStatus) }}
+            </strong>
 
-              <span>
-                {{ history.changedAt | date:'medium' }}
-              </span>
-            </div>
+            <span>
+              {{ history.changedAt | date:'medium' }}
+            </span>
           </div>
+        </div>
         } @empty {
-          <p class="empty-history">
-            No status changes have been recorded yet.
-          </p>
+        <p class="empty-history">
+          No status changes have been recorded yet.
+        </p>
         }
       </div>
     </section>
