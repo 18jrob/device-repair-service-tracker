@@ -16,13 +16,13 @@
       <a class="nav-link active" href="#">
         <span>▦</span> Dashboard
       </a>
-      <a class="nav-link" href="#">
+      <a class="nav-link" href="#tickets">
         <span>▤</span> Repair Tickets
       </a>
-      <a class="nav-link" href="#">
+      <a class="nav-link" href="#customers">
         <span>♙</span> Customers
       </a>
-      <a class="nav-link" href="#">
+      <a class="nav-link" href="#devices">
         <span>▣</span> Devices
       </a>
     </div>
@@ -210,7 +210,7 @@
     </section>
 
     <!-- Registered Customers -->
-    <section class="tickets-section">
+    <section class="tickets-section" id="customers">
       <div class="section-header">
         <div>
           <h2>Registered Customers</h2>
@@ -360,7 +360,7 @@
     }
 
     <!-- Registered Devices -->
-    <section class="tickets-section">
+    <section class="tickets-section" id="devices">
       <div class="section-header">
         <div>
           <h2>Registered Devices</h2>
@@ -532,7 +532,7 @@
 
 
     <!-- Recent Tickets -->
-    <section class="tickets-section">
+    <section class="tickets-section" id="tickets">
 
 
 
@@ -542,7 +542,8 @@
           <p>Keep track of your latest repair activity.</p>
         </div>
 
-        <button (click)="showTopRepairTicketForm.set(false); showBottomRepairTicketForm.set(true)">
+        <button type="button" class="primary-button"
+          (click)="showTopRepairTicketForm.set(false); showBottomRepairTicketForm.set(true)">
           + New Repair Ticket
         </button>
       </div>
