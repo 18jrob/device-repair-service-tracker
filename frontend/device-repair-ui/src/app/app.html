@@ -47,7 +47,9 @@
         <h1>Dashboard</h1>
       </div>
 
-      <button class="primary-button">+ New Repair Ticket</button>
+      <button type="button" class="primary-button" (click)="showRepairTicketForm.set(true)">
+        + New Repair Ticket
+      </button>
     </header>
 
     <section class="welcome-section">
@@ -643,7 +645,7 @@
               <td colspan="7">
                 {{ repairTicketSearch() ? 'No repair tickets match your search.' : 'No repair tickets registered yet.'
                 }}
-                </td>
+              </td>
             </tr>
             }
           </tbody>
