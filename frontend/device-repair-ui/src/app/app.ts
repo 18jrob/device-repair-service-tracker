@@ -9,6 +9,7 @@ import {
   RepairStatusHistory
 } from './services/repair-ticket.service';
 import { FormsModule } from '@angular/forms';
+import { Observable } from 'rxjs/internal/Observable';
 
 @Component({
   imports: [RouterOutlet, FormsModule, DatePipe],
@@ -19,10 +20,13 @@ import { FormsModule } from '@angular/forms';
 export class App implements OnInit {
 
   protected customers = signal<Customer[]>([]);
+  protected activeSection = signal('dashboard');
   protected customerSearch = signal('');
   protected customerSort = signal<'name' | 'newest'>('name');
   protected activeCustomers = () =>
     this.customers().filter(customer => customer.active);
+  protected archivedCustomers = () =>
+    this.customers().filter(customer => !customer.active);
 
   protected filteredCustomers = () => {
     const search = this.customerSearch().trim().toLowerCase();
@@ -33,8 +37,8 @@ export class App implements OnInit {
 
       return (
         fullName.includes(search) ||
-        customer.email.toLowerCase().includes(search) ||
-        customer.phone.toLowerCase().includes(search)
+        (customer.email ?? '').toLowerCase().includes(search) ||
+        (customer.phone ?? '').toLowerCase().includes(search)
       );
     });
 
@@ -59,6 +63,8 @@ export class App implements OnInit {
       device.active &&
       device.customerId === this.selectedTicketCustomerId()
     );
+  protected archivedDevices = () =>
+    this.devices().filter(device => !device.active);
   protected activeDevices = () => {
     const search = this.deviceSearch().trim().toLowerCase();
 
@@ -68,9 +74,9 @@ export class App implements OnInit {
       }
 
       return (
-        device.manufacturer.toLowerCase().includes(search) ||
-        device.model.toLowerCase().includes(search) ||
-        device.deviceType.toLowerCase().includes(search) ||
+        (device.manufacturer ?? '').toLowerCase().includes(search) ||
+        (device.model ?? '').toLowerCase().includes(search) ||
+        (device.deviceType ?? '').toLowerCase().includes(search) ||
         (device.serialNumber ?? '').toLowerCase().includes(search)
       );
     });
@@ -85,6 +91,8 @@ export class App implements OnInit {
       return b.id - a.id;
     });
   };
+  protected archivedRepairTickets = () =>
+    this.repairTickets().filter(ticket => !ticket.active);
   protected filteredRepairTickets = () => {
     const search = this.repairTicketSearch().trim().toLowerCase();
 
@@ -111,8 +119,8 @@ export class App implements OnInit {
 
       return (
         ticket.id.toString().includes(search) ||
-        ticket.problemDescription.toLowerCase().includes(search) ||
-        ticket.status.toLowerCase().includes(search) ||
+        (ticket.problemDescription ?? '').toLowerCase().includes(search) ||
+        (ticket.status ?? '').toLowerCase().includes(search) ||
         customerName.includes(search) ||
         deviceName.includes(search)
       );
@@ -131,6 +139,7 @@ export class App implements OnInit {
     });
   };
   protected repairTickets = signal<RepairTicket[]>([]);
+  protected archivedTab = signal<'tickets' | 'customers' | 'devices'>('tickets');
   protected repairTicketSearch = signal('');
   protected repairTicketSort = signal<'newest' | 'oldest' | 'status'>('newest');
   protected showCustomerForm = signal(false);
@@ -326,6 +335,25 @@ export class App implements OnInit {
     });
   }
 
+  restoreCustomer(customer: Customer): void {
+    this.customerService.restoreCustomer(customer.id).subscribe({
+      next: () => {
+        this.customers.update(customers =>
+          customers.map(existingCustomer =>
+            existingCustomer.id === customer.id
+              ? { ...existingCustomer, active: true }
+              : existingCustomer
+          )
+        );
+
+        console.log('Customer restored:', customer.id);
+      },
+      error: (error) => {
+        console.error('Error restoring customer:', error);
+      }
+    });
+  }
+
   saveDevice(): void {
     const deviceId = this.editingDeviceId();
 
@@ -413,6 +441,25 @@ export class App implements OnInit {
     });
   }
 
+  restoreDevice(device: Device): void {
+    this.deviceService.restoreDevice(device.id).subscribe({
+      next: () => {
+        this.devices.update(devices =>
+          devices.map(existingDevice =>
+            existingDevice.id === device.id
+              ? { ...existingDevice, active: true }
+              : existingDevice
+          )
+        );
+
+        console.log('Device restored:', device.id);
+      },
+      error: (error) => {
+        console.error('Error restoring device:', error);
+      }
+    });
+  }
+
   archiveRepairTicket(ticket: RepairTicket): void {
     const confirmed = confirm(
       `Are you sure you want to archive repair ticket #${ticket.id}?`
@@ -439,6 +486,27 @@ export class App implements OnInit {
       }
     });
   }
+
+  restoreRepairTicket(ticket: RepairTicket): void {
+    this.repairTicketService.restoreRepairTicket(ticket.id).subscribe({
+      next: () => {
+        this.repairTickets.update(tickets =>
+          tickets.map(existingTicket =>
+            existingTicket.id === ticket.id
+              ? { ...existingTicket, active: true }
+              : existingTicket
+          )
+        );
+
+        console.log('Repair ticket restored:', ticket.id);
+      },
+      error: (error) => {
+        console.error('Error restoring repair ticket:', error);
+      }
+    });
+  }
+
+
 
   onTicketCustomerChange(customerId: number): void {
     this.selectedTicketCustomerId.set(customerId);
@@ -502,6 +570,8 @@ export class App implements OnInit {
   }
 
   updateRepairStatus(ticket: RepairTicket, status: string): void {
+    const previousStatus = ticket.status;
+    ticket.status = status;
     const updatedTicket: RepairTicket = {
       ...ticket,
       status,
@@ -540,6 +610,30 @@ export class App implements OnInit {
       },
       error: (error) => {
         console.error('Error updating repair status:', error);
+
+        ticket.status = previousStatus;
+
+        this.repairTickets.update(tickets =>
+          tickets.map(existingTicket =>
+            existingTicket.id === ticket.id
+              ? { ...existingTicket, status: previousStatus }
+              : existingTicket
+          )
+        );
+
+        const selectedTicket = this.selectedRepairTicket();
+
+        if (selectedTicket?.id === ticket.id) {
+          this.selectedRepairTicket.set({
+            ...selectedTicket,
+            status: previousStatus
+          });
+        }
+
+        alert(
+          error.error?.message ??
+          'Unable to update repair status. Please check the allowed workflow.'
+        );
       }
     });
   }
@@ -558,6 +652,30 @@ export class App implements OnInit {
       }
     });
   }
+
+  protected getAllowedNextStatuses(currentStatus: string): string[] {
+  switch (currentStatus) {
+    case 'RECEIVED':
+      return ['DIAGNOSING', 'CANCELLED'];
+
+    case 'DIAGNOSING':
+      return ['WAITING_FOR_PARTS', 'IN_REPAIR', 'CANCELLED'];
+
+    case 'WAITING_FOR_PARTS':
+      return ['DIAGNOSING', 'IN_REPAIR', 'CANCELLED'];
+
+    case 'IN_REPAIR':
+      return ['WAITING_FOR_PARTS', 'READY_FOR_PICKUP', 'CANCELLED'];
+
+    case 'READY_FOR_PICKUP':
+      return ['COMPLETED', 'IN_REPAIR'];
+
+    case 'COMPLETED':
+    case 'CANCELLED':
+    default:
+      return [];
+  }
+}
 
   formatRepairStatus(status: string | null): string {
     if (!status) {

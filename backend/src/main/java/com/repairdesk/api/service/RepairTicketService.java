@@ -12,6 +12,7 @@ import com.repairdesk.api.entity.RepairStatusHistory;
 import com.repairdesk.api.repository.RepairStatusHistoryRepository;
 import com.repairdesk.api.dto.RepairStatusHistoryDTO;
 import com.repairdesk.api.mapper.RepairStatusHistoryMapper;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -50,26 +51,54 @@ public class RepairTicketService {
                 .map(repairTicketMapper::toDTO);
     }
 
+    @Transactional
     public RepairTicketDTO saveRepairTicket(RepairTicketDTO repairTicketDTO) {
-        RepairTicket repairTicket = repairTicketMapper.toEntity(repairTicketDTO);
 
         Device device = deviceRepository.findByIdAndActiveTrue(repairTicketDTO.getDeviceId())
                 .orElseThrow(() -> new IllegalArgumentException("Active device not found"));
 
-        repairTicket.setDevice(device);
-
+        RepairTicket repairTicket;
         RepairStatus previousStatus = null;
 
         if (repairTicketDTO.getId() != null) {
-            RepairTicket existingTicket = repairTicketRepository.findById(repairTicketDTO.getId())
+
+            // Retrieve the existing managed entity
+            repairTicket = repairTicketRepository.findById(repairTicketDTO.getId())
                     .orElseThrow(() -> new IllegalArgumentException("Repair ticket not found"));
 
-            previousStatus = existingTicket.getStatus();
+            previousStatus = repairTicket.getStatus();
+
+            // Validate the requested status transition
+            if (previousStatus != repairTicketDTO.getStatus()
+                    && !isValidStatusTransition(previousStatus, repairTicketDTO.getStatus())) {
+
+                throw new IllegalArgumentException(
+                        "Invalid repair status transition from "
+                                + previousStatus + " to " + repairTicketDTO.getStatus()
+                );
+            }
+
+            // Update existing fields without replacing the entity
+            repairTicket.setProblemDescription(repairTicketDTO.getProblemDescription());
+            repairTicket.setStatus(repairTicketDTO.getStatus());
+            repairTicket.setEstimatedCost(repairTicketDTO.getEstimatedCost());
+            repairTicket.setDateReceived(repairTicketDTO.getDateReceived());
+            repairTicket.setDateCompleted(repairTicketDTO.getDateCompleted());
+            repairTicket.setActive(repairTicketDTO.isActive());
+
+        } else {
+
+            // Create a new repair ticket
+            repairTicket = repairTicketMapper.toEntity(repairTicketDTO);
         }
+
+        repairTicket.setDevice(device);
 
         RepairTicket savedTicket = repairTicketRepository.save(repairTicket);
 
+        // Record the initial status or any subsequent status change
         if (previousStatus == null || previousStatus != savedTicket.getStatus()) {
+
             RepairStatusHistory history = new RepairStatusHistory();
             history.setPreviousStatus(previousStatus);
             history.setNewStatus(savedTicket.getStatus());
@@ -89,11 +118,51 @@ public class RepairTicketService {
         repairTicketRepository.save(repairTicket);
     }
 
+    public void restoreRepairTicket(Long id) {
+        RepairTicket repairTicket = repairTicketRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Repair ticket not found"));
+
+        repairTicket.setActive(true);
+        repairTicketRepository.save(repairTicket);
+    }
+
     public List<RepairStatusHistoryDTO> getRepairStatusHistory(Long repairTicketId) {
         return repairStatusHistoryRepository
                 .findByRepairTicketIdOrderByChangedAtDesc(repairTicketId)
                 .stream()
                 .map(repairStatusHistoryMapper::toDTO)
                 .collect(Collectors.toList());
+    }
+
+    private boolean isValidStatusTransition(
+            RepairStatus currentStatus,
+            RepairStatus newStatus) {
+
+        return switch (currentStatus) {
+            case RECEIVED ->
+                    newStatus == RepairStatus.DIAGNOSING ||
+                            newStatus == RepairStatus.CANCELLED;
+
+            case DIAGNOSING ->
+                    newStatus == RepairStatus.WAITING_FOR_PARTS ||
+                            newStatus == RepairStatus.IN_REPAIR ||
+                            newStatus == RepairStatus.CANCELLED;
+
+            case WAITING_FOR_PARTS ->
+                    newStatus == RepairStatus.DIAGNOSING ||
+                            newStatus == RepairStatus.IN_REPAIR ||
+                            newStatus == RepairStatus.CANCELLED;
+
+            case IN_REPAIR ->
+                    newStatus == RepairStatus.WAITING_FOR_PARTS ||
+                            newStatus == RepairStatus.READY_FOR_PICKUP ||
+                            newStatus == RepairStatus.CANCELLED;
+
+            case READY_FOR_PICKUP ->
+                    newStatus == RepairStatus.COMPLETED ||
+                            newStatus == RepairStatus.IN_REPAIR;
+
+            case COMPLETED, CANCELLED -> false;
+        };
     }
 }

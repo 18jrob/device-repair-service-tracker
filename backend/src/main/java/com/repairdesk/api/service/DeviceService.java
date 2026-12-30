@@ -59,4 +59,12 @@ public class DeviceService {
         device.setActive(false);
         deviceRepository.save(device);
     }
+
+    public void restoreDevice(Long id) {
+        Device device = deviceRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Device not found"));
+
+        device.setActive(true);
+        deviceRepository.save(device);
+    }
 }

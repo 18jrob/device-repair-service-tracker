@@ -13,17 +13,25 @@
     <div class="nav-section">
       <p class="nav-heading">WORKSPACE</p>
 
-      <a class="nav-link active" href="#">
+      <a class="nav-link" href="#" [class.active]="activeSection() === 'dashboard'"
+        (click)="activeSection.set('dashboard')">
         <span>▦</span> Dashboard
       </a>
-      <a class="nav-link" href="#tickets">
+      <a class="nav-link" href="#tickets" [class.active]="activeSection() === 'tickets'"
+        (click)="activeSection.set('tickets')">
         <span>▤</span> Repair Tickets
       </a>
-      <a class="nav-link" href="#customers">
+      <a class="nav-link" href="#customers" [class.active]="activeSection() === 'customers'"
+        (click)="activeSection.set('customers')">
         <span>♙</span> Customers
       </a>
-      <a class="nav-link" href="#devices">
+      <a class="nav-link" href="#devices" [class.active]="activeSection() === 'devices'"
+        (click)="activeSection.set('devices')">
         <span>▣</span> Devices
+      </a>
+      <a class="nav-link" href="#archived" [class.active]="activeSection() === 'archived'"
+        (click)="activeSection.set('archived')">
+        <span>▤</span> Archived Records
       </a>
     </div>
 
@@ -720,15 +728,17 @@
                   [class.status-completed]="ticket.status === 'COMPLETED'"
                   [class.status-cancelled]="ticket.status === 'CANCELLED'" [ngModel]="ticket.status"
                   (ngModelChange)="updateRepairStatus(ticket, $event)" [ngModelOptions]="{ standalone: true }"
-                  [disabled]="!ticket.active">
+                  [disabled]="!ticket.active || getAllowedNextStatuses(ticket.status).length === 0">
 
-                  <option value="RECEIVED">Received</option>
-                  <option value="DIAGNOSING">Diagnosing</option>
-                  <option value="WAITING_FOR_PARTS">Waiting for Parts</option>
-                  <option value="IN_REPAIR">In Repair</option>
-                  <option value="READY_FOR_PICKUP">Ready for Pickup</option>
-                  <option value="COMPLETED">Completed</option>
-                  <option value="CANCELLED">Cancelled</option>
+                  <option [value]="ticket.status">
+                    {{ formatRepairStatus(ticket.status) }} (Current)
+                  </option>
+
+                  @for (status of getAllowedNextStatuses(ticket.status); track status) {
+                  <option [value]="status">
+                    {{ formatRepairStatus(status) }}
+                  </option>
+                  }
                 </select>
               </td>
 
@@ -839,6 +849,129 @@
       </div>
     </section>
     }
+    <section class="tickets-section" id="archived">
+      <div class="section-header">
+        <div>
+          <h2>Archived Records</h2>
+          <p>View and restore archived repair tickets, customers, and devices.</p>
+        </div>
+      </div>
+
+      <div class="filter-tabs">
+        <button [class.active]="archivedTab() === 'tickets'" (click)="archivedTab.set('tickets')">
+          Repair Tickets ({{ archivedRepairTickets().length }})
+        </button>
+
+        <button [class.active]="archivedTab() === 'customers'" (click)="archivedTab.set('customers')">
+          Customers ({{ archivedCustomers().length }})
+        </button>
+
+        <button [class.active]="archivedTab() === 'devices'" (click)="archivedTab.set('devices')">
+          Devices ({{ archivedDevices().length }})
+        </button>
+      </div>
+
+      @if (archivedTab() === 'tickets') {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket #</th>
+              <th>Problem Description</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ticket of archivedRepairTickets(); track ticket.id) {
+            <tr>
+              <td>#{{ ticket.id }}</td>
+              <td>{{ ticket.problemDescription }}</td>
+              <td>{{ ticket.status }}</td>
+              <td>
+                <button class="primary-button" (click)="restoreRepairTicket(ticket)">
+                  Restore
+                </button>
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="4">No archived repair tickets.</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+
+      @if (archivedTab() === 'customers') {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (customer of archivedCustomers(); track customer.id) {
+            <tr>
+              <td>{{ customer.firstName }} {{ customer.lastName }}</td>
+              <td>{{ customer.email }}</td>
+              <td>{{ customer.phone }}</td>
+              <td>
+                <button class="primary-button" (click)="restoreCustomer(customer)">
+                  Restore
+                </button>
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="4">No archived customers.</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+
+      @if (archivedTab() === 'devices') {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Manufacturer</th>
+              <th>Model</th>
+              <th>Device Type</th>
+              <th>Serial Number</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (device of archivedDevices(); track device.id) {
+            <tr>
+              <td>{{ device.manufacturer }}</td>
+              <td>{{ device.model }}</td>
+              <td>{{ device.deviceType }}</td>
+              <td>{{ device.serialNumber }}</td>
+              <td>
+                <button class="primary-button" (click)="restoreDevice(device)">
+                  Restore
+                </button>
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="5">No archived devices.</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+    </section>
 
     <router-outlet />
 

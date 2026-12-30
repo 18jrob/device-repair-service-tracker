@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface RepairTicket {
   id: number;
@@ -26,7 +27,7 @@ export interface RepairStatusHistory {
 })
 export class RepairTicketService {
 
-  private apiUrl = 'https://repairdesk-api-zsw7.onrender.com/api/repair-tickets';
+  private apiUrl = `${environment.apiUrl}/repair-tickets`;
 
   constructor(private http: HttpClient) { }
 
@@ -54,5 +55,9 @@ export class RepairTicketService {
 
   archiveRepairTicket(id: number): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/${id}/archive`, {});
+  }
+
+  restoreRepairTicket(id: number): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}/restore`, {});
   }
 }

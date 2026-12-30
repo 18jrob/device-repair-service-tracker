@@ -48,4 +48,12 @@ public class CustomerService {
         customer.setActive(false);
         customerRepository.save(customer);
     }
+
+    public void restoreCustomer(Long id) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+
+        customer.setActive(true);
+        customerRepository.save(customer);
+    }
 }

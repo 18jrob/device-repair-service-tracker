@@ -52,4 +52,9 @@ public class CustomerController {
     public void archiveCustomer(@PathVariable Long id) {
         customerService.archiveCustomer(id);
     }
+
+    @PutMapping("/{id}/restore")
+    public void restoreCustomer(@PathVariable Long id) {
+        customerService.restoreCustomer(id);
+    }
 }

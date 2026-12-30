@@ -52,4 +52,9 @@ public class DeviceController {
     public void archiveDevice(@PathVariable Long id) {
         deviceService.archiveDevice(id);
     }
+
+    @PutMapping("/{id}/restore")
+    public void restoreDevice(@PathVariable Long id) {
+        deviceService.restoreDevice(id);
+    }
 }

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface Device {
   id: number;
@@ -17,7 +18,7 @@ export interface Device {
 })
 export class DeviceService {
 
-  private apiUrl = 'https://repairdesk-api-zsw7.onrender.com/api/devices';
+  private apiUrl = `${environment.apiUrl}/devices`;
 
   constructor(private http: HttpClient) { }
 
@@ -39,5 +40,9 @@ export class DeviceService {
 
   archiveDevice(id: number): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/${id}/archive`, {});
+  }
+
+  restoreDevice(id: number): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}/restore`, {});
   }
 }

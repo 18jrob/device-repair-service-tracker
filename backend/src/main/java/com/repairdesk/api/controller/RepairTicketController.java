@@ -59,4 +59,14 @@ public class RepairTicketController {
         repairTicketService.archiveRepairTicket(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/{id}/restore")
+    public ResponseEntity<Void> restoreRepairTicket(@PathVariable Long id) {
+        if (repairTicketService.getRepairTicketById(id).isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        repairTicketService.restoreRepairTicket(id);
+        return ResponseEntity.noContent().build();
+    }
 }
