@@ -45,6 +45,10 @@ public class RepairTicket {
     @JoinColumn(name = "device_id", nullable = false)
     private Device device;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_technician_id")
+    private User assignedTechnician;
+
     @OneToMany(mappedBy = "repairTicket", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RepairStatusHistory> statusHistory = new ArrayList<>();
 }

@@ -13,6 +13,10 @@ import com.repairdesk.api.repository.RepairStatusHistoryRepository;
 import com.repairdesk.api.dto.RepairStatusHistoryDTO;
 import com.repairdesk.api.mapper.RepairStatusHistoryMapper;
 import org.springframework.transaction.annotation.Transactional;
+import com.repairdesk.api.repository.UserRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.repairdesk.api.entity.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,20 +30,47 @@ public class RepairTicketService {
     private final RepairTicketMapper repairTicketMapper;
     private final RepairStatusHistoryRepository repairStatusHistoryRepository;
     private final RepairStatusHistoryMapper repairStatusHistoryMapper;
+    private final UserRepository userRepository;
 
     public RepairTicketService(RepairTicketRepository repairTicketRepository,
                                DeviceRepository deviceRepository,
                                RepairTicketMapper repairTicketMapper,
                                RepairStatusHistoryRepository repairStatusHistoryRepository,
-                               RepairStatusHistoryMapper repairStatusHistoryMapper) {
+                               RepairStatusHistoryMapper repairStatusHistoryMapper,
+                               UserRepository userRepository) {
         this.repairTicketRepository = repairTicketRepository;
         this.deviceRepository = deviceRepository;
         this.repairTicketMapper = repairTicketMapper;
         this.repairStatusHistoryRepository = repairStatusHistoryRepository;
         this.repairStatusHistoryMapper = repairStatusHistoryMapper;
+        this.userRepository = userRepository;
     }
 
     public List<RepairTicketDTO> getAllRepairTickets() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        boolean isTechnician = authentication.getAuthorities()
+                .stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ROLE_TECHNICIAN"));
+
+        if (isTechnician) {
+            String email = authentication.getName();
+
+            Long technicianId = userRepository.findByEmail(email)
+                    .orElseThrow(() ->
+                            new IllegalArgumentException("Technician account not found"))
+                    .getId();
+
+            return repairTicketRepository
+                    .findByAssignedTechnicianId(technicianId)
+                    .stream()
+                    .map(repairTicketMapper::toDTO)
+                    .collect(Collectors.toList());
+        }
+
         return repairTicketRepository.findAll()
                 .stream()
                 .map(repairTicketMapper::toDTO)
@@ -47,8 +78,38 @@ public class RepairTicketService {
     }
 
     public Optional<RepairTicketDTO> getRepairTicketById(Long id) {
-        return repairTicketRepository.findById(id)
-                .map(repairTicketMapper::toDTO);
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        boolean isTechnician = authentication.getAuthorities()
+                .stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ROLE_TECHNICIAN"));
+
+        Optional<RepairTicket> ticket = repairTicketRepository.findById(id);
+
+        if (ticket.isEmpty()) {
+            return Optional.empty();
+        }
+
+        if (isTechnician) {
+            String email = authentication.getName();
+
+            Long technicianId = userRepository.findByEmail(email)
+                    .orElseThrow(() ->
+                            new IllegalArgumentException("Technician account not found"))
+                    .getId();
+
+            boolean isAssigned = ticket.get().getAssignedTechnician() != null
+                    && ticket.get().getAssignedTechnician().getId().equals(technicianId);
+
+            if (!isAssigned) {
+                return Optional.empty();
+            }
+        }
+
+        return ticket.map(repairTicketMapper::toDTO);
     }
 
     @Transactional
@@ -108,6 +169,64 @@ public class RepairTicketService {
         }
 
         return repairTicketMapper.toDTO(savedTicket);
+    }
+
+    @Transactional
+    public RepairTicketDTO updateRepairTicketStatus(Long id, RepairStatus newStatus) {
+
+        RepairTicket repairTicket = repairTicketRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Repair ticket not found"));
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        boolean isTechnician = authentication.getAuthorities()
+                .stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ROLE_TECHNICIAN"));
+
+        if (isTechnician) {
+            User technician = userRepository.findByEmail(authentication.getName())
+                    .orElseThrow(() ->
+                            new IllegalArgumentException("Technician account not found"));
+
+            if (repairTicket.getAssignedTechnician() == null
+                    || !repairTicket.getAssignedTechnician().getId()
+                    .equals(technician.getId())) {
+                throw new org.springframework.security.access.AccessDeniedException(
+                        "You can only update tickets assigned to you");
+            }
+        }
+
+        RepairStatus previousStatus = repairTicket.getStatus();
+
+        if (previousStatus != newStatus
+                && !isValidStatusTransition(previousStatus, newStatus)) {
+            throw new IllegalArgumentException(
+                    "Invalid repair status transition from "
+                            + previousStatus + " to " + newStatus
+            );
+        }
+
+        if (previousStatus != newStatus) {
+            repairTicket.setStatus(newStatus);
+
+            if (newStatus == RepairStatus.COMPLETED) {
+                repairTicket.setDateCompleted(java.time.LocalDateTime.now());
+            }
+
+            repairTicketRepository.save(repairTicket);
+
+            RepairStatusHistory history = new RepairStatusHistory();
+            history.setPreviousStatus(previousStatus);
+            history.setNewStatus(newStatus);
+            history.setRepairTicket(repairTicket);
+
+            repairStatusHistoryRepository.save(history);
+        }
+
+        return repairTicketMapper.toDTO(repairTicket);
     }
 
     public void archiveRepairTicket(Long id) {

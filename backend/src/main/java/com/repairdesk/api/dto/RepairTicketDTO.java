@@ -15,6 +15,7 @@ public class RepairTicketDTO {
     private LocalDateTime dateCompleted;
     private boolean active;
     private Long deviceId;
+    private Long assignedTechnicianId;
 
     public RepairTicketDTO() {
     }
@@ -95,5 +96,13 @@ public class RepairTicketDTO {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public Long getAssignedTechnicianId() {
+        return assignedTechnicianId;
+    }
+
+    public void setAssignedTechnicianId(Long assignedTechnicianId) {
+        this.assignedTechnicianId = assignedTechnicianId;
     }
 }

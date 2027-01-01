@@ -18,6 +18,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.repairdesk.api.repository.UserRepository;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.repairdesk.api.entity.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +31,9 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class RepairTicketServiceTest {
+
+    @Mock
+    private UserRepository userRepository;
 
     @Mock
     private RepairTicketRepository repairTicketRepository;
@@ -45,6 +52,21 @@ class RepairTicketServiceTest {
 
     @InjectMocks
     private RepairTicketService repairTicketService;
+
+    private void authenticateAs(String email, String role) {
+        var authentication = new UsernamePasswordAuthenticationToken(
+                email,
+                "password",
+                List.of(() -> "ROLE_" + role)
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
     @Test
     void saveRepairTicket_shouldRejectInvalidStatusTransition() {
@@ -167,6 +189,8 @@ class RepairTicketServiceTest {
     @Test
     void getRepairTicketById_shouldReturnTicketWhenFound() {
 
+        authenticateAs("manager@repairdesk.com", "MANAGER");
+
         // Arrange
         RepairTicket existingTicket = new RepairTicket();
         existingTicket.setStatus(RepairStatus.RECEIVED);
@@ -196,6 +220,8 @@ class RepairTicketServiceTest {
     @Test
     void getRepairTicketById_shouldReturnEmptyWhenNotFound() {
 
+        authenticateAs("manager@repairdesk.com", "MANAGER");
+
         // Arrange
         when(repairTicketRepository.findById(999L))
                 .thenReturn(Optional.empty());
@@ -213,6 +239,8 @@ class RepairTicketServiceTest {
 
     @Test
     void getAllRepairTickets_shouldReturnAllTickets() {
+
+        authenticateAs("manager@repairdesk.com", "MANAGER");
 
         // Arrange
         RepairTicket ticket1 = new RepairTicket();
@@ -340,6 +368,190 @@ class RepairTicketServiceTest {
 
         verify(repairStatusHistoryRepository, never())
                 .save(any(RepairStatusHistory.class));
+    }
+
+    @Test
+    void getAllRepairTickets_shouldOnlyReturnTicketsAssignedToTechnician() {
+
+        authenticateAs("tech@repairdesk.com", "TECHNICIAN");
+
+        User technician = new User();
+        technician.setId(5L);
+        technician.setEmail("tech@repairdesk.com");
+
+        RepairTicket assignedTicket = new RepairTicket();
+        assignedTicket.setId(1L);
+        assignedTicket.setAssignedTechnician(technician);
+
+        RepairTicketDTO assignedDTO = new RepairTicketDTO();
+        assignedDTO.setId(1L);
+
+        when(userRepository.findByEmail("tech@repairdesk.com"))
+                .thenReturn(Optional.of(technician));
+
+        when(repairTicketRepository.findByAssignedTechnicianId(5L))
+                .thenReturn(List.of(assignedTicket));
+
+        when(repairTicketMapper.toDTO(assignedTicket))
+                .thenReturn(assignedDTO);
+
+        List<RepairTicketDTO> result =
+                repairTicketService.getAllRepairTickets();
+
+        assertEquals(1, result.size());
+        assertEquals(1L, result.get(0).getId());
+
+        verify(repairTicketRepository)
+                .findByAssignedTechnicianId(5L);
+
+        verify(repairTicketRepository, never()).findAll();
+    }
+
+    @Test
+    void getRepairTicketById_shouldReturnTicketWhenAssignedToTechnician() {
+
+        authenticateAs("tech@repairdesk.com", "TECHNICIAN");
+
+        User technician = new User();
+        technician.setId(5L);
+        technician.setEmail("tech@repairdesk.com");
+
+        RepairTicket ticket = new RepairTicket();
+        ticket.setId(1L);
+        ticket.setAssignedTechnician(technician);
+
+        RepairTicketDTO ticketDTO = new RepairTicketDTO();
+        ticketDTO.setId(1L);
+
+        when(userRepository.findByEmail("tech@repairdesk.com"))
+                .thenReturn(Optional.of(technician));
+
+        when(repairTicketRepository.findById(1L))
+                .thenReturn(Optional.of(ticket));
+
+        when(repairTicketMapper.toDTO(ticket))
+                .thenReturn(ticketDTO);
+
+        Optional<RepairTicketDTO> result =
+                repairTicketService.getRepairTicketById(1L);
+
+        assertTrue(result.isPresent());
+        assertEquals(1L, result.get().getId());
+
+        verify(repairTicketMapper).toDTO(ticket);
+    }
+
+    @Test
+    void getRepairTicketById_shouldReturnEmptyWhenNotAssignedToTechnician() {
+
+        authenticateAs("tech@repairdesk.com", "TECHNICIAN");
+
+        User technician = new User();
+        technician.setId(5L);
+        technician.setEmail("tech@repairdesk.com");
+
+        User anotherTechnician = new User();
+        anotherTechnician.setId(8L);
+        anotherTechnician.setEmail("anothertech@repairdesk.com");
+
+        RepairTicket ticket = new RepairTicket();
+        ticket.setId(2L);
+        ticket.setAssignedTechnician(anotherTechnician);
+
+        when(userRepository.findByEmail("tech@repairdesk.com"))
+                .thenReturn(Optional.of(technician));
+
+        when(repairTicketRepository.findById(2L))
+                .thenReturn(Optional.of(ticket));
+
+        Optional<RepairTicketDTO> result =
+                repairTicketService.getRepairTicketById(2L);
+
+        assertTrue(result.isEmpty());
+
+        verify(repairTicketMapper, never()).toDTO(any(RepairTicket.class));
+    }
+
+    @Test
+    void updateRepairTicketStatus_shouldRejectUnassignedTechnician() {
+
+        authenticateAs("tech@repairdesk.com", "TECHNICIAN");
+
+        User technician = new User();
+        technician.setId(5L);
+        technician.setEmail("tech@repairdesk.com");
+
+        User anotherTechnician = new User();
+        anotherTechnician.setId(8L);
+
+        RepairTicket ticket = new RepairTicket();
+        ticket.setId(2L);
+        ticket.setStatus(RepairStatus.IN_REPAIR);
+        ticket.setAssignedTechnician(anotherTechnician);
+
+        when(repairTicketRepository.findById(2L))
+                .thenReturn(Optional.of(ticket));
+
+        when(userRepository.findByEmail("tech@repairdesk.com"))
+                .thenReturn(Optional.of(technician));
+
+        assertThrows(
+                org.springframework.security.access.AccessDeniedException.class,
+                () -> repairTicketService.updateRepairTicketStatus(
+                        2L,
+                        RepairStatus.READY_FOR_PICKUP
+                )
+        );
+
+        verify(repairTicketRepository, never()).save(any(RepairTicket.class));
+        verify(repairStatusHistoryRepository, never())
+                .save(any(RepairStatusHistory.class));
+    }
+
+    @Test
+    void updateRepairTicketStatus_shouldAllowAssignedTechnician() {
+
+        authenticateAs("tech@repairdesk.com", "TECHNICIAN");
+
+        User technician = new User();
+        technician.setId(5L);
+        technician.setEmail("tech@repairdesk.com");
+
+        RepairTicket ticket = new RepairTicket();
+        ticket.setId(1L);
+        ticket.setStatus(RepairStatus.IN_REPAIR);
+        ticket.setAssignedTechnician(technician);
+
+        when(repairTicketRepository.findById(1L))
+                .thenReturn(Optional.of(ticket));
+
+        when(userRepository.findByEmail("tech@repairdesk.com"))
+                .thenReturn(Optional.of(technician));
+
+        when(repairTicketMapper.toDTO(ticket))
+                .thenAnswer(invocation -> {
+                    RepairTicketDTO dto = new RepairTicketDTO();
+                    dto.setId(ticket.getId());
+                    dto.setStatus(ticket.getStatus());
+                    return dto;
+                });
+
+        RepairTicketDTO result =
+                repairTicketService.updateRepairTicketStatus(
+                        1L,
+                        RepairStatus.READY_FOR_PICKUP
+                );
+
+        assertEquals(RepairStatus.READY_FOR_PICKUP, result.getStatus());
+
+        verify(repairTicketRepository).save(ticket);
+
+        verify(repairStatusHistoryRepository).save(
+                argThat(history ->
+                        history.getPreviousStatus() == RepairStatus.IN_REPAIR
+                                && history.getNewStatus() == RepairStatus.READY_FOR_PICKUP
+                )
+        );
     }
 
 }

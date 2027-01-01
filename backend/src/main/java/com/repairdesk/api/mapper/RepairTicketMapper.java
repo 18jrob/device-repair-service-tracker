@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class RepairTicketMapper {
 
     public RepairTicketDTO toDTO(RepairTicket repairTicket) {
-        return new RepairTicketDTO(
+        RepairTicketDTO dto = new RepairTicketDTO(
                 repairTicket.getId(),
                 repairTicket.getProblemDescription(),
                 repairTicket.getStatus(),
@@ -18,6 +18,14 @@ public class RepairTicketMapper {
                 repairTicket.getDevice().getId(),
                 repairTicket.isActive()
         );
+
+        if (repairTicket.getAssignedTechnician() != null) {
+            dto.setAssignedTechnicianId(
+                    repairTicket.getAssignedTechnician().getId()
+            );
+        }
+
+        return dto;
     }
 
     public RepairTicket toEntity(RepairTicketDTO repairTicketDTO) {
