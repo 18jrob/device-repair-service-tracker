@@ -11,6 +11,7 @@ export interface RepairTicket {
   dateReceived: string;
   dateCompleted: string | null;
   deviceId: number;
+  assignedTechnicianId: number | null;
   active: boolean;
 }
 
@@ -51,6 +52,10 @@ export class RepairTicketService {
 
   updateRepairTicket(id: number, ticket: RepairTicket): Observable<RepairTicket> {
     return this.http.put<RepairTicket>(`${this.apiUrl}/${id}`, ticket);
+  }
+
+  updateRepairStatus(id: number, status: string): Observable<RepairTicket> {
+    return this.http.put<RepairTicket>(`${this.apiUrl}/${id}/status`, { status });
   }
 
   archiveRepairTicket(id: number): Observable<void> {

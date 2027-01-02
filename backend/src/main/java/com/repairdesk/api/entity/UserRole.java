@@ -4,5 +4,6 @@ public enum UserRole {
     ADMIN,
     MANAGER,
     TECHNICIAN,
-    RECEPTIONIST
+    RECEPTIONIST,
+    DEMO
 }

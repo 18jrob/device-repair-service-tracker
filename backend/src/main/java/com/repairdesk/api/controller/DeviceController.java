@@ -10,8 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/devices")
-@CrossOrigin(origins = "http://localhost:4200")
-@PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TECHNICIAN', 'RECEPTIONIST')")
+@PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TECHNICIAN', 'RECEPTIONIST', 'DEMO')")
 public class DeviceController {
 
     private final DeviceService deviceService;
@@ -21,13 +20,13 @@ public class DeviceController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TECHNICIAN', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TECHNICIAN', 'RECEPTIONIST', 'DEMO')")
     public List<DeviceDTO> getAllDevices() {
         return deviceService.getAllDevices();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TECHNICIAN', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TECHNICIAN', 'RECEPTIONIST', 'DEMO')")
     public ResponseEntity<DeviceDTO> getDeviceById(@PathVariable Long id) {
         return deviceService.getDeviceById(id)
                 .map(ResponseEntity::ok)

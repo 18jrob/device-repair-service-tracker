@@ -12,8 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/repair-tickets")
-@CrossOrigin(origins = "http://localhost:4200")
-@PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TECHNICIAN', 'RECEPTIONIST')")
+@PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TECHNICIAN', 'RECEPTIONIST', 'DEMO')")
 public class RepairTicketController {
 
     private final RepairTicketService repairTicketService;
@@ -28,7 +27,7 @@ public class RepairTicketController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TECHNICIAN', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TECHNICIAN', 'RECEPTIONIST', 'DEMO')")
     public ResponseEntity<RepairTicketDTO> getRepairTicketById(@PathVariable Long id) {
         return repairTicketService.getRepairTicketById(id)
                 .map(ResponseEntity::ok)

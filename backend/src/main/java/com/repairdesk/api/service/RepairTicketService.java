@@ -153,6 +153,21 @@ public class RepairTicketService {
             repairTicket = repairTicketMapper.toEntity(repairTicketDTO);
         }
 
+        if (repairTicketDTO.getAssignedTechnicianId() != null) {
+            User technician = userRepository.findById(
+                    repairTicketDTO.getAssignedTechnicianId()
+            ).orElseThrow(() ->
+                    new IllegalArgumentException("Technician not found"));
+
+            if (technician.getRole() != com.repairdesk.api.entity.UserRole.TECHNICIAN) {
+                throw new IllegalArgumentException("Assigned user must have the TECHNICIAN role");
+            }
+
+            repairTicket.setAssignedTechnician(technician);
+        } else {
+            repairTicket.setAssignedTechnician(null);
+        }
+
         repairTicket.setDevice(device);
 
         RepairTicket savedTicket = repairTicketRepository.save(repairTicket);
